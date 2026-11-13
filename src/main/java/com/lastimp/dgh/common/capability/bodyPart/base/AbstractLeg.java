@@ -1,19 +1,14 @@
 package com.lastimp.dgh.common.capability.bodyPart.base;
 
-import com.lastimp.dgh.common.enums.BodyComponents;
 import com.lastimp.dgh.common.tags.ModTags;
 import com.lastimp.dgh.common.capability.HealthCapability;
-import com.lastimp.dgh.common.utils.Utils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import com.lastimp.dgh.common.capability.bodyPart.ConditionAccessor;
 import org.apache.commons.lang3.tuple.Triple;
 
 import java.util.*;
 import java.util.function.Consumer;
-
-import static com.lastimp.dgh.common.capability.bodyPart.base.BodyCondition.BONE_NETHERITE;
 
 public abstract class AbstractLeg extends AbstractExtremities{
     private static final Collection<ResourceLocation> uniqueConditions = new LinkedHashSet<>();
@@ -118,13 +113,13 @@ public abstract class AbstractLeg extends AbstractExtremities{
         if (!HealthCapability.has(livingEntity)) return 0;
 
         return HealthCapability.getAndApply(livingEntity, health -> {
-            var left_leg = health.getComponent(BodyComponents.LEFT_LEG);
-            var right_leg = health.getComponent(BodyComponents.RIGHT_LEG);
+//            var left_leg = health.getComponent(BodyComponents.LEFT_LEG);
+//            var right_leg = health.getComponent(BodyComponents.RIGHT_LEG);
             int safe_distance = 0;
-            if (left_leg.getConditionHidden(BONE_NETHERITE) > ConditionAccessor.get(BONE_NETHERITE).maxValue() - Utils.EPS)
-                safe_distance++;
-            if (right_leg.getConditionHidden(BONE_NETHERITE) > ConditionAccessor.get(BONE_NETHERITE).maxValue() - Utils.EPS)
-                safe_distance++;
+//            if (left_leg.getConditionHidden(BONE_NETHERITE) > ConditionAccessor.get(BONE_NETHERITE).maxValue() - Utils.EPS)
+//                safe_distance++;
+//            if (right_leg.getConditionHidden(BONE_NETHERITE) > ConditionAccessor.get(BONE_NETHERITE).maxValue() - Utils.EPS)
+//                safe_distance++;
             return safe_distance;
         }, 0);
     }

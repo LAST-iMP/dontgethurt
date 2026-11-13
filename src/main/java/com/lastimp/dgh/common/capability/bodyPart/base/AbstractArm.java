@@ -1,20 +1,15 @@
 package com.lastimp.dgh.common.capability.bodyPart.base;
 
-import com.lastimp.dgh.common.enums.BodyComponents;
 import com.lastimp.dgh.common.tags.ModTags;
 import com.lastimp.dgh.common.capability.HealthCapability;
-import com.lastimp.dgh.common.utils.Utils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
-import com.lastimp.dgh.common.capability.bodyPart.ConditionAccessor;
 import org.apache.commons.lang3.tuple.Triple;
 
 import java.util.*;
 import java.util.function.Consumer;
-
-import static com.lastimp.dgh.common.capability.bodyPart.base.BodyCondition.BONE_WOOD;
 
 public abstract class AbstractArm extends AbstractExtremities{
     private static final Collection<ResourceLocation> uniqueConditions = new LinkedHashSet<>();
@@ -98,13 +93,13 @@ public abstract class AbstractArm extends AbstractExtremities{
     public static float onBreakSpeed(Player player) {
         if (!HealthCapability.has(player)) return 1;
         return HealthCapability.getAndApply(player, health -> {
-            var left_arm = health.getComponent(BodyComponents.LEFT_ARM);
-            var right_arm = health.getComponent(BodyComponents.RIGHT_ARM);
+//            var left_arm = health.getComponent(BodyComponents.LEFT_ARM);
+//            var right_arm = health.getComponent(BodyComponents.RIGHT_ARM);
             int speed_up = 0;
-            if (left_arm.getConditionHidden(BONE_WOOD) > ConditionAccessor.get(BONE_WOOD).maxValue() - Utils.EPS)
-                speed_up++;
-            if (right_arm.getConditionHidden(BONE_WOOD) > ConditionAccessor.get(BONE_WOOD).maxValue() - Utils.EPS)
-                speed_up++;
+//            if (left_arm.getConditionHidden(BONE_WOOD) > ConditionAccessor.get(BONE_WOOD).maxValue() - Utils.EPS)
+//                speed_up++;
+//            if (right_arm.getConditionHidden(BONE_WOOD) > ConditionAccessor.get(BONE_WOOD).maxValue() - Utils.EPS)
+//                speed_up++;
             if (speed_up > 0) {
                 return 1.0f + (0.1f * speed_up);
             }

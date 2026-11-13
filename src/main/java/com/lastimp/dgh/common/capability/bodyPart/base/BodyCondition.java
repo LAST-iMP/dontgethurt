@@ -32,11 +32,6 @@ public class BodyCondition {
         this.texture = texture;
     }
 
-    private BodyCondition(ResourceLocation name) {
-        this.name = name;
-        this.texture = ResourceHelper.ResourceLocation(name.getNamespace(), pathRoot + name.getPath() + ".png");
-    }
-
     private BodyCondition(BodyCondition condition) {
         this.name = condition.name;
         this.texture = condition.texture;
@@ -295,7 +290,7 @@ public class BodyCondition {
     public static final ResourceLocation HARDENER = ResourceHelper.ModResource("hardener");
 
     private static BodyCondition.ConditionBuilder register(ResourceLocation name, ComponentLevel components) {
-        return registerCondition(BURN, ResourceHelper.ResourceLocation(name.getNamespace(), pathRoot + name.getPath()), components);
+        return registerCondition(name, ResourceHelper.ResourceLocation(name.getNamespace(), pathRoot + name.getPath() + ".png"), components);
     }
 
     public static void registerModCondition() {
