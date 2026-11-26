@@ -40,7 +40,6 @@ public class DyingHandler {
         if (!HealthCapability.has(livingEntity)) return;
         HealthCapability.getAndApply(livingEntity, h -> {
             h.addOriginOrganOnDeath(livingEntity);
-            h.deserialize(h.deathSerializeNBT());
         });
 
         if (!(livingEntity instanceof Player player)) return;

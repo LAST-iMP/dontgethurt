@@ -78,10 +78,8 @@ public class PlayerEventHandler {
         HealthCapability.getAndApply(player, newHealth -> {
             if (persistedTag.contains(key)) {
                 newHealth.deserialize(persistedTag.getCompound(key));
-            } else {
-                newHealth.respawnDeserializeNBT(persistedTag.getCompound(key));
+                persistedTag.remove(key);
             }
-            persistedTag.remove(key);
         });
         data.put(Player.PERSISTED_NBT_TAG, persistedTag);
     }

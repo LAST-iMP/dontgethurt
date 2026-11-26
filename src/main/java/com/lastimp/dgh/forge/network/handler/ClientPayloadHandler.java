@@ -1,17 +1,18 @@
 
 package com.lastimp.dgh.forge.network.handler;
 
+import com.lastimp.dgh.api.client.DGH_ClientAPI;
 import com.lastimp.dgh.common.config.ModConfigs;
 import com.lastimp.dgh.common.enums.OperationType;
 import com.lastimp.dgh.common.network.message.MyReadAllConditionData;
 import com.lastimp.dgh.common.network.message.MyServerConfigSynData;
 import com.lastimp.dgh.common.client.ClientAccessor;
-import com.lastimp.dgh.common.client.gui.GuiOpenWrapper;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
+import java.util.UUID;
 import java.util.function.Supplier;
 
 public class ClientPayloadHandler {
@@ -20,9 +21,9 @@ public class ClientPayloadHandler {
         var context = ctx.get();
         context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
             OperationType operation = OperationType.valueOf(data.oper());
-            if (operation == OperationType.HEALTH_SCANN && GuiOpenWrapper.healthScreen() != null) {
-                HealthCapability health = MyReadAllConditionData.getHealthFromInstance(data.tag());
-                GuiOpenWrapper.healthScreen().setHealthData(health);
+            UUID uuid = new UUID(data.id_most(), data.id_least());
+            if (operation == OperationType.HEALTH_SCANN) {
+                DGH_ClientAPI.updateHealthDisplayData(uuid, data.tag());
             } else if (operation == OperationType.SYN) {
                 var entity = ClientAccessor.getLiving(data.entityID());
                 if (entity != null && HealthCapability.has(entity)) {
