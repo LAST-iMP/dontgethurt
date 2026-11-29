@@ -5,6 +5,7 @@ import com.lastimp.dgh.common.capability.bodyPart.bodies.Blood;
 import com.lastimp.dgh.common.capability.bodyPart.bodies.Torso;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.entry.register.ModEffects;
+import com.lastimp.dgh.common.utils.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -35,12 +36,11 @@ public class Adrenaline extends AbstractDirectHealItems {
                 torso.setHeartRateLevel(torso.getHeartRateLevel() / 2);
             }
 
-            if (entity.hasEffect(ModEffects.ADRENALINE_EFFECT.get())) {
-                int newAmp = entity.getEffect(ModEffects.ADRENALINE_EFFECT.get()).getAmplifier() + 1;
-                entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_EFFECT.get(),  60 * 20, newAmp));
-            } else {
-                entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_EFFECT.get(), 60 * 20));
-            }
+            int amp_anti = Utils.getAmpIfHasEffect(entity, ModEffects.ADRENALINE_ANTI_EFFECT.get());
+            entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_ANTI_EFFECT.get(), 1200 + 60 * 20 * (amp_anti + 1) * 2, amp_anti + 1));
+
+            int amp = Utils.getAmpIfHasEffect(entity, ModEffects.ADRENALINE_EFFECT.get());
+            entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_EFFECT.get(),  60 * 20, amp + 1));
             return true;
         }, false);
     }

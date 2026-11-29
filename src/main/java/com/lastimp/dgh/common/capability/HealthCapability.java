@@ -137,7 +137,7 @@ public class HealthCapability implements Serializable {
     }
 
     public static boolean canApplyHealing(LivingEntity entity) {
-        return !isDown(entity) || entity.hasEffect(ModEffects.ADRENALINE_EFFECT.get()) || PlatformService.CONFIG.HARDCORE_CAN_SELFHEAL_WHEN_DOWN();
+        return !isDown(entity) || PlatformService.CONFIG.HARDCORE_CAN_SELFHEAL_WHEN_DOWN();
     }
 
     public static boolean isFootLostDown(LivingEntity entity) {
@@ -310,6 +310,10 @@ public class HealthCapability implements Serializable {
             nextPhase = HealthPhase.NORMAL;
         }
 
+        if (nextPhase == HealthPhase.DYING && livingEntity.hasEffect(ModEffects.ADRENALINE_EFFECT.get())) {
+            nextPhase = HealthPhase.NORMAL;
+        }
+
         if (nextPhase == this.healthPhase || !HealthLivingEntityList.callWhenDying(livingEntity.getType())) {
             return nextPhase;
         }
@@ -342,10 +346,10 @@ public class HealthCapability implements Serializable {
     }
 
     private void handleAdrenaline(LivingEntity entity) {
-        if (this.vitality < 0.3 && this.minVitBeforeCured > 0.3) {
-            entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_EFFECT.get(), 20 * 20, 1));
-        } else if (this.vitality < 0.8 && this.minVitBeforeCured > 0.8) {
-            entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_EFFECT.get(), 40 * 20, 0));
+        if (!(entity instanceof Player)) return;
+        if (this.vitality < 0.2 && this.minVitBeforeCured > 0.2 && !entity.hasEffect(ModEffects.ADRENALINE_ANTI_EFFECT.get())) {
+            int amp = Math.min((int) Math.sqrt((double) this.getLivingTick() / 1000), 39);
+            entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_EFFECT.get(), 20 * (amp + 1) * 60 / 8, 0));
         }
     }
 

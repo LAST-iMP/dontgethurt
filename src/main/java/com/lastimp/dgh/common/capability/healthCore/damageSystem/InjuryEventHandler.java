@@ -255,7 +255,7 @@ public class InjuryEventHandler {
             for (int i = 0; i < size; i++) {
                 var data = injuryData.injuryData()[i];
                 var slots = InjuryDataSet.componentToSlot(data.component());
-                hurtArmor(damage * 4 * data.factor() / slots.length, entity, source, slots);
+                hurtArmor(damage, entity, source, slots);
 
                 float extraArmor = 0, extraRoughness = 0, bodyArmor = 0, bodyRoughness = 0;
                 for (var slot : entity.getArmorSlots()) {

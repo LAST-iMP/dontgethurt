@@ -2,6 +2,7 @@ package com.lastimp.dgh.common.utils;
 
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +22,7 @@ import net.minecraft.world.scores.Team;
 import org.slf4j.Logger;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import static com.lastimp.dgh.common.capability.healthCore.damageSystem.InjuryEventHandler.INJURY_WEIGHT;
@@ -148,5 +151,9 @@ public abstract class Utils {
             } while (--checkTimes >= 0);
             return true;
         }
+    }
+
+    public static int getAmpIfHasEffect(LivingEntity entity, MobEffect effect) {
+        return entity.hasEffect(effect) ? Objects.requireNonNull(entity.getEffect(effect)).getAmplifier() : -1;
     }
 }
