@@ -94,7 +94,10 @@ public class HealthScreen<T extends HealthMenu> extends AbstractContainerScreen<
             addConditionWidget(ConditionAccessor.get(key));
         }
         this.addHandPulseWidget(210, 166, 17, 16);
-        DGH_ClientAPI.beginCallingDataFromServer(this.menu.targetEntity, List.of(new Pair<>("update_screen", h -> healthData = h)));
+        DGH_ClientAPI.beginCallingDataFromServer(this.menu.targetEntity, List.of(new Pair<>("update_screen", h -> {
+            healthData = h;
+            this.menu.setEquipments(h);
+        })));
     }
 
     protected void addHealthWidget(int x, int y, int width, int height, BodyComponents idx, ResourceLocation resource, ResourceLocation resourceLighted) {

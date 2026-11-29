@@ -5,7 +5,8 @@
   "mixins": [
     "entity.EntityMixin",
     "entity.LivingEntityMixin",
-    "entity.PlayerMixin"
+    "entity.PlayerMixin",
+    "entity.VillagerMixin"
   ],
   "client": [
     "client.LivingEntityRendererMixin",

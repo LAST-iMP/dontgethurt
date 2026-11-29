@@ -81,9 +81,6 @@ public class GameEventBus {
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if (!(event.getEntity() instanceof LivingEntity livingEntity)) return;
         LivingEntityEventHandler.addOrgan(livingEntity);
-
-        if (!(livingEntity instanceof Villager villager)) return;
-        VillagerEventHandler.addBrain(villager);
     }
 
     @SubscribeEvent

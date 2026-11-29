@@ -128,8 +128,8 @@ public class BodyCondition {
             return this;
         }
 
-        public ConditionBuilder isBlood() {
-            this.instance.isPain = true;
+        public ConditionBuilder isBlood(boolean isPain) {
+            this.instance.isPain = isPain;
             return this;
         }
 
@@ -511,48 +511,48 @@ public class BodyCondition {
         // 血液
         register(SEPSIS, ComponentLevel.BLOOD)
                 .setHealing(0.0095f / 2)
-                .isBlood();
+                .isBlood(true);
 
         register(HEMOTRANSFUSION, ComponentLevel.BLOOD)
                 .setHealing(0.0f)
-                .isBlood();
+                .isBlood(true);
 
         register(BLOOD_LOSS, ComponentLevel.BLOOD)
                 .setHealing(1.0f / volumeHealingTime)
-                .isBlood();
+                .isBlood(true);
 
         register(BLOOD_PRESSURE, ComponentLevel.BLOOD)
                 .setValues(1.0f, 0.0f, 2.0f)
                 .setHealing(1.0f / volumeHealingTime)
-                .isBlood();
+                .isBlood(true);
 
         register(PH_LEVEL, ComponentLevel.BLOOD)
                 .setHealing(0.0f)
-                .isBlood();
+                .isBlood(true);
 
         register(IMMUNITY, ComponentLevel.BLOOD)
                 .setHealing(0.0f)
-                .isBlood();
+                .isBlood(false);
 
         register(OPIATE_OVERDOSE, ComponentLevel.BLOOD)
                 .setHealing(1.0f / selfHealingTime, 1.0f)
-                .isBlood().selfHealing();
+                .isBlood(true).selfHealing();
 
         register(OPIATE_ADDICTED, ComponentLevel.BLOOD)
                 .setHealing(1.0f / selfHealingTime / 5, 1.0f)
-                .isBlood().isHidden().selfHealing();
+                .isBlood(false).isHidden().selfHealing();
 
         register(OXYGEN, ComponentLevel.BLOOD)
                 .setHealing(0.05f)
-                .isBlood();
+                .isBlood(true);
 
         register(ANTIBIOTICS, ComponentLevel.BLOOD)
                 .setHealing(0.005f, 1.0f)
-                .isBlood().selfHealing();
+                .isBlood(false).selfHealing();
 
         register(HARDENER, ComponentLevel.BLOOD)
                 .setHealing(0.01f, 1.0f)
-                .isBlood().selfHealing();
+                .isBlood(false).selfHealing();
     }
 }
 
