@@ -63,6 +63,10 @@ public class ModEffects {
             "adrenaline_effect", () -> new AdrenalineEffect(0xFF00FF00)
     );
 
+    public static final IEntry<MobEffect, SymptomsEffect> ADRENALINE_ANTI_EFFECT = registerEffect(
+            "adrenaline_anti_effect", () -> new SymptomsEffect(0xFF00FF00)
+    );
+
     public static final IEntry<MobEffect, SymptomsEffect> COMBAT_STIMULANT_EFFECT = registerEffect(
             "combat_stimulant_effect", () -> new SymptomsEffect(0xFF00FF00)
     );

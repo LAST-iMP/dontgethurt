@@ -256,7 +256,7 @@ public class InjuryEventHandler {
             for (int i = 0; i < size; i++) {
                 var data = injuryData.injuryData()[i];
                 var slots = InjuryDataSet.componentToSlot(data.component());
-                ((LivingEntityAccessor)entity).dgh$doHurtEquipment(source, damage * 4 * data.factor() / slots.length, slots);
+                ((LivingEntityAccessor)entity).dgh$doHurtEquipment(source, damage, slots);
 
                 float extraArmor = 0, extraRoughness = 0, bodyArmor = 0, bodyRoughness = 0;
                 for (var slot : entity.getArmorAndBodyArmorSlots()) {

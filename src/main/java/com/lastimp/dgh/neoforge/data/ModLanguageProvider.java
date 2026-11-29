@@ -190,6 +190,7 @@ public class ModLanguageProvider extends LanguageProvider {
         this.add(ModEffects.INFLAMMATION_EFFECT.get(), "炎症");
         this.add(ModEffects.FEVER_EFFECT.get(), "发烧");
         this.add(ModEffects.ADRENALINE_EFFECT.get(), "肾上腺素");
+        this.add(ModEffects.ADRENALINE_ANTI_EFFECT.get(), "肾上腺素抵抗");
         this.add(ModEffects.COMBAT_STIMULANT_EFFECT.get(), "战斗兴奋剂");
         this.add(ModEffects.ANALGESIA_POISON_EFFECT.get(), "眩晕毒剂中毒");
         this.add(ModEffects.FOOD_CONSUMER_EFFECT.get(), "消食");

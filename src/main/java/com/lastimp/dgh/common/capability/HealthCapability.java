@@ -141,7 +141,7 @@ public class HealthCapability implements Serializable {
     }
 
     public static boolean canApplyHealing(LivingEntity entity) {
-        return !isDown(entity) || entity.hasEffect(ModEffects.ADRENALINE_EFFECT) || PlatformService.CONFIG.HARDCORE_CAN_SELFHEAL_WHEN_DOWN();
+        return !isDown(entity) || PlatformService.CONFIG.HARDCORE_CAN_SELFHEAL_WHEN_DOWN();
     }
 
     public static boolean isFootLostDown(LivingEntity entity) {
@@ -314,24 +314,28 @@ public class HealthCapability implements Serializable {
             nextPhase = HealthPhase.NORMAL;
         }
 
+        if (nextPhase == HealthPhase.DYING && livingEntity.hasEffect(ModEffects.ADRENALINE_EFFECT)) {
+            nextPhase = HealthPhase.NORMAL;
+        }
+
         if (nextPhase == this.healthPhase || !HealthLivingEntityList.callWhenDying(livingEntity.getType())) {
             return nextPhase;
-            }
-
-            var name = livingEntity instanceof Player ? livingEntity.getScoreboardName() : livingEntity.getName().getString();
-            if (nextPhase == HealthPhase.DYING) {
-                Utils.broadcastMessageToTeam(livingEntity, livingEntity.getCombatTracker().getDeathMessage());
-                Utils.broadcastMessageToTeam(livingEntity, Component.literal(name + "重伤濒死！"));
-            } else if (this.healthPhase == HealthPhase.NORMAL && nextPhase == HealthPhase.COMMA) {
-                Utils.broadcastMessageToTeam(livingEntity, Component.literal(name + "晕倒了！"));
-            }
-            return nextPhase;
         }
 
-        public float getHealthWithOuterHealing(LivingEntity entity) {
-            float maxHealth = entity.getMaxHealth() * this.getVitality() + this.getOuterHealing();
-            return Math.min(maxHealth, entity.getMaxHealth());
+        var name = livingEntity instanceof Player ? livingEntity.getScoreboardName() : livingEntity.getName().getString();
+        if (nextPhase == HealthPhase.DYING) {
+            Utils.broadcastMessageToTeam(livingEntity, livingEntity.getCombatTracker().getDeathMessage());
+            Utils.broadcastMessageToTeam(livingEntity, Component.literal(name + "重伤濒死！"));
+        } else if (this.healthPhase == HealthPhase.NORMAL && nextPhase == HealthPhase.COMMA) {
+            Utils.broadcastMessageToTeam(livingEntity, Component.literal(name + "晕倒了！"));
         }
+        return nextPhase;
+    }
+
+    public float getHealthWithOuterHealing(LivingEntity entity) {
+        float maxHealth = entity.getMaxHealth() * this.getVitality() + this.getOuterHealing();
+        return Math.min(maxHealth, entity.getMaxHealth());
+    }
 
     //*********************响应方法*********************//
     public void handPulse() {
@@ -347,10 +351,10 @@ public class HealthCapability implements Serializable {
     }
 
     private void handleAdrenaline(LivingEntity entity) {
-        if (this.vitality < 0.3 && this.minVitBeforeCured > 0.3) {
-            entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_EFFECT, 20 * 20, 1));
-        } else if (this.vitality < 0.8 && this.minVitBeforeCured > 0.8) {
-            entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_EFFECT, 40 * 20, 0));
+        if (!(entity instanceof Player)) return;
+        if (this.vitality < 0.2 && this.minVitBeforeCured > 0.2 && !entity.hasEffect(ModEffects.ADRENALINE_ANTI_EFFECT)) {
+            int amp = Math.min((int) Math.sqrt((double) this.getLivingTick() / 1000), 39);
+            entity.addEffect(new MobEffectInstance(ModEffects.ADRENALINE_EFFECT, 20 * (amp + 1) * 60 / 8, 0));
         }
     }
 
