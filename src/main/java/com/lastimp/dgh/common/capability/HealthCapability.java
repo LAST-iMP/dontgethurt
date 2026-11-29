@@ -269,9 +269,9 @@ public class HealthCapability implements Serializable {
         this.availableEye = updateIfDirty(this.getComponent(HEAD).countOrganMatch(ModTags.EYE), this.availableEye);
         this.maxAirSupply = updateIfDirty(((Torso)this.getComponent(TORSO)).additionAir() + 150, this.maxAirSupply);
         this.abnormal = updateIfDirty(this.body.abnormal(), this.abnormal);
+        this.handleAdrenaline(entity);
         this.healthPhase = updateIfDirty(this.updateHealthPhase(entity), this.healthPhase);
         //临时属性
-        this.handleAdrenaline(entity);
         this.isInfected = this.body.isInfected();
         this.haveKidney = this.getComponent(TORSO).countOrganMatch(ModTags.KIDNEY) > 0;
         if (!this.abnormal) {

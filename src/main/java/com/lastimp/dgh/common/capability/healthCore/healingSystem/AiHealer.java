@@ -33,7 +33,9 @@ public abstract class AiHealer {
         BodyComponents component;
         //自动使用起搏器、呼吸气囊
         if (h.getOxygenMask().getStackInSlot(0).isEmpty()) ModItems.OXYGEN_MASK.get().heal(source, target);
-        if (h.getAutoPulse().getStackInSlot(0).isEmpty()) ModItems.AUTOPULSE.get().heal(source, target);
+        if (torso.getHeartRateLevel() > 0 || blood.getConditionValue(BLOOD_PRESSURE) < 1) {
+            if (h.getAutoPulse().getStackInSlot(0).isEmpty()) ModItems.AUTOPULSE.get().heal(source, target);
+        }
 
         if (level >= 3) {
             if (head.getConditionValue(TRAUMATIC_SHOCK) > 0.15 && !torso.abnormal(ANALGESIA)) {

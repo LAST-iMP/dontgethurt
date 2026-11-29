@@ -8,7 +8,8 @@
     "entity.LivingEntityAccessor",
     "entity.LivingEntityMixin",
     "entity.PlayerMixin",
-    "entity.ServerPlayerMixin"
+    "entity.ServerPlayerMixin",
+    "entity.VillagerMixin"
   ],
   "client": [
     "client.LivingEntityRendererMixin",
