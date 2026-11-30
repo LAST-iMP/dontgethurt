@@ -137,7 +137,7 @@ public class Head extends AbstractVisibleBody {
         if (!this.abnormal(BodyCondition.WITHDRAW)) return;
 
         if (this.getConditionValue(BodyCondition.WITHDRAW) > health.getComponent(BLOOD).getConditionValue(BodyCondition.OPIATE_ADDICTED))
-            this.healing(BodyCondition.WITHDRAW, -ConditionAccessor.get(BodyCondition.WITHDRAW).healingSpeed() * Utils.DELTA);
+            this.healing(BodyCondition.WITHDRAW, -ConditionAccessor.get(BodyCondition.WITHDRAW).healingSpeed() * Utils.delta());
     }
 
     private void handleTraumaticShock(HealthCapability health) {
@@ -147,7 +147,7 @@ public class Head extends AbstractVisibleBody {
         if (value > 0.3f)
             health.getComponent(TORSO).injury(BodyCondition.RESPIRATORY_ARREST, ConditionAccessor.get(BodyCondition.RESPIRATORY_ARREST).maxValue());
         if (value > 0.1f)
-            this.injury(BRAIN_DAMAGE, value * 0.01f * Utils.DELTA);
+            this.injury(BRAIN_DAMAGE, value * 0.01f * Utils.delta());
     }
 
     private void handleBrainDamage(HealthCapability health) {
@@ -174,7 +174,7 @@ public class Head extends AbstractVisibleBody {
         }
         //更新 自然回复
         if (brain_damage > 0) {
-            this.injury(BRAIN_DAMAGE, brain_damage * Utils.DELTA);
+            this.injury(BRAIN_DAMAGE, brain_damage * Utils.delta());
         }
     }
 

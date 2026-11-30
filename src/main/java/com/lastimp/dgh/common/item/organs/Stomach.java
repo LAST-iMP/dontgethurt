@@ -20,7 +20,6 @@ import java.util.List;
 
 import static com.lastimp.dgh.common.capability.bodyPart.base.BodyCondition.*;
 import static com.lastimp.dgh.common.enums.BodyComponents.*;
-import static com.lastimp.dgh.common.utils.Utils.DELTA;
 
 public class Stomach extends AbstractOrgan {
     public Stomach(Properties properties) {
@@ -35,13 +34,13 @@ public class Stomach extends AbstractOrgan {
 
         BodyComponents.VISIBLE_BODIES.stream().map(health::getComponent).forEach(visibleBody -> {
             if (visibleBody.abnormalWithHidden(BURN))
-                ((AbstractVisibleBody) visibleBody).handleFoodAcc(entity, BURN, factor, 1.5f * DELTA);
+                ((AbstractVisibleBody) visibleBody).handleFoodAcc(entity, BURN, factor, 1.5f * Utils.delta());
             if (visibleBody.abnormalWithHidden(OPEN_WOUND))
-                ((AbstractVisibleBody) visibleBody).handleFoodAcc(entity, OPEN_WOUND, factor, 1.5f * DELTA);
+                ((AbstractVisibleBody) visibleBody).handleFoodAcc(entity, OPEN_WOUND, factor, 1.5f * Utils.delta());
             if (visibleBody.abnormalWithHidden(PASS_THROUGH))
-                ((AbstractVisibleBody) visibleBody).handleFoodAcc(entity, PASS_THROUGH, factor, 3 * DELTA);
+                ((AbstractVisibleBody) visibleBody).handleFoodAcc(entity, PASS_THROUGH, factor, 3 * Utils.delta());
             if (visibleBody.abnormalWithHidden(INTERNAL_INJURY))
-                ((AbstractVisibleBody) visibleBody).handleFoodAcc(entity, INTERNAL_INJURY, factor, 1 * DELTA);
+                ((AbstractVisibleBody) visibleBody).handleFoodAcc(entity, INTERNAL_INJURY, factor, 1 * Utils.delta());
         });
         return stack;
     }

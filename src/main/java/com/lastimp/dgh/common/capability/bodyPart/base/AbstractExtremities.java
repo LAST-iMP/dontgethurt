@@ -139,7 +139,7 @@ public abstract class AbstractExtremities extends AbstractVisibleBody {
             this.tourniquetTick = 0;
         }
         if (this.tourniquetTick >= 4800) {
-            this.injury(GANGRENE, ConditionAccessor.get(GANGRENE).healingSpeed() * 2 * Utils.DELTA);
+            this.injury(GANGRENE, ConditionAccessor.get(GANGRENE).healingSpeed() * 2 * Utils.delta());
         }
     }
 }

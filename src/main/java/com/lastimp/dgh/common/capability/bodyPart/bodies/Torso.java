@@ -189,7 +189,7 @@ public class Torso extends AbstractVisibleBody {
 
     private void handleAnalgesia(LivingEntity entity) {
         if (entity.hasEffect(ModEffects.ADRENALINE_EFFECT.get()) && this.getConditionValue(ANALGESIA) < 0.05f) {
-            this.healing(ANALGESIA, ConditionAccessor.get(ANALGESIA).healingSpeed() * Utils.DELTA * 2);
+            this.healing(ANALGESIA, ConditionAccessor.get(ANALGESIA).healingSpeed() * Utils.delta() * 2);
         }
     }
 
@@ -219,7 +219,7 @@ public class Torso extends AbstractVisibleBody {
         }
 
         if (this.abnormal(BodyCondition.PNEUMOTHORAX) && !this.abnormal(BodyCondition.PNEUMOTHORAX_NEEDLE)) {
-            this.injury(BodyCondition.PNEUMOTHORAX, Utils.DELTA * 0.05f);
+            this.injury(BodyCondition.PNEUMOTHORAX, Utils.delta() * 0.05f);
         } else if (this.abnormal(BodyCondition.PNEUMOTHORAX_NEEDLE) && this.abnormal(BodyCondition.PNEUMOTHORAX)) {
             this.setConditionValue(BodyCondition.PNEUMOTHORAX, 0.05f);
         }
@@ -241,9 +241,9 @@ public class Torso extends AbstractVisibleBody {
             this.addHeartRate(3.0f);
         } else if (this.isFibrillation(health, entity)) {
             float factor = entity.hasEffect(ModEffects.ADRENALINE_EFFECT.get()) ? 0.5f : 1.0f;
-            this.addHeartRate(Utils.DELTA / 60 * factor * (int)(Math.min(3, this.getHeartRateLevel() + 1)));
+            this.addHeartRate(Utils.delta() / 60 * factor * (int)(Math.min(3, this.getHeartRateLevel() + 1)));
         } else if (this.getHeartRateLevel() < 0.5f && (blood.getConditionValue(BodyCondition.SEPSIS) > 0.2 || blood.getConditionValue(BodyCondition.BLOOD_LOSS) > 0.4 || this.getConditionValue(BodyCondition.PNEUMOTHORAX) > 0.3f || entity.hasEffect(ModEffects.ADRENALINE_EFFECT.get()))) {
-            this.addHeartRate(Utils.DELTA / 20.0f);
+            this.addHeartRate(Utils.delta() / 20.0f);
         } else if (this.getHeartRateLevel() <= 2) {
             this.heartStable = true;
         }

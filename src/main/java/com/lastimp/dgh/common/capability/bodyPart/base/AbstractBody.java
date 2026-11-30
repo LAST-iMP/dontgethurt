@@ -19,12 +19,10 @@ import org.jetbrains.annotations.UnknownNullability;
 import com.lastimp.dgh.common.capability.bodyPart.ConditionAccessor;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-import static com.lastimp.dgh.common.utils.Utils.DELTA;
 import static com.lastimp.dgh.common.utils.Utils.EPS;
 
 public abstract class AbstractBody implements INBTSerializable<CompoundTag> {
@@ -200,7 +198,7 @@ public abstract class AbstractBody implements INBTSerializable<CompoundTag> {
             if (!this.abnormal(key)) continue;
             var condition = ConditionAccessor.get(key);
             if (this.getConditionValue(key) < condition.healingTS() + EPS)
-                this.healing(key, - condition.healingSpeed() * DELTA);
+                this.healing(key, - condition.healingSpeed() * Utils.delta());
         }
     }
 

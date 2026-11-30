@@ -1,8 +1,8 @@
 package com.lastimp.dgh.common.utils;
 
+import com.lastimp.dgh.common.PlatformService;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.mojang.logging.LogUtils;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +13,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -25,15 +24,16 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-import static com.lastimp.dgh.common.capability.healthCore.damageSystem.InjuryEventHandler.INJURY_WEIGHT;
-
 public abstract class Utils {
     public static final String MODID = "dgh";
     public static final Logger LOGGER = LogUtils.getLogger();
-    public static final float DELTA = 0.05f;
     public static final float EPS = 0.0001f;
 
     public static final RandomSource randomSource = RandomSource.create(987654321);
+
+    public static float delta() {
+        return 0.05f * PlatformService.CONFIG.UPDATE_RATE();
+    }
 
     public static void drop(Item item, LivingEntity entity, int amount) {
         var stack=  new ItemStack(item, amount);

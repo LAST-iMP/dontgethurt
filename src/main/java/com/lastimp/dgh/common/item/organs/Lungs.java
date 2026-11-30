@@ -38,7 +38,7 @@ public class Lungs extends AbstractOrgan {
         float factor = Utils.sqrtFactor(num, 1f) / num;
 
         if (blood.abnormal(OXYGEN) && !blood.oxygenLost() && !torso.abnormal(RESPIRATORY_ARREST) && torso.getConditionValue(PNEUMOTHORAX) < 0.1 && entity.getAirSupply() >= 2) {
-            blood.healing(OXYGEN, -ConditionAccessor.get(OXYGEN).healingSpeed() * Utils.DELTA * factor * health.bloodOxygenFactor());
+            blood.healing(OXYGEN, -ConditionAccessor.get(OXYGEN).healingSpeed() * Utils.delta() * factor * health.bloodOxygenFactor());
             entity.setAirSupply(entity.getAirSupply() - 1);
         }
         return stack;
