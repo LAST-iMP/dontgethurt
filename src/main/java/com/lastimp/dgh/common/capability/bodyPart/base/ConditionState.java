@@ -1,8 +1,10 @@
 
 package com.lastimp.dgh.common.capability.bodyPart.base;
 
+import com.lastimp.dgh.common.PlatformService;
 import com.lastimp.dgh.common.utils.Serializable;
 import com.lastimp.dgh.common.utils.Utils;
+import lombok.Getter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.NotNull;
@@ -18,6 +20,7 @@ public class ConditionState implements Serializable {
     private float lastDisplayValue;
     private float displayValue;
     private int tickCounter;
+    @Getter
     private float value;
     private float hiddenValue;
 
@@ -50,22 +53,18 @@ public class ConditionState implements Serializable {
     }
 
     protected void tick() {
-        if (this.tickCounter >= 20) {
+        if (this.tickCounter >= MAX_TICK) {
             this.displayValue = this.value;
             return;
         }
 
-        this.tickCounter++;
+        this.tickCounter = Math.min(MAX_TICK, this.tickCounter + PlatformService.CONFIG.UPDATE_RATE());
         float weight = ConditionState.EASE_OUT_QUART[this.tickCounter];
         this.displayValue = this.lastDisplayValue * (1 - weight) + this.value * weight;
-        if (this.tickCounter >= 20) {
+        if (this.tickCounter >= MAX_TICK) {
             this.displayValue = this.value;
             this.lastDisplayValue = this.displayValue;
         }
-    }
-
-    public float getValue() {
-        return value;
     }
 
     protected void setValue(float value) {
@@ -77,7 +76,7 @@ public class ConditionState implements Serializable {
     public boolean isDefault(BodyCondition condition) {
         if (Math.abs(this.value - condition.defaultValue()) > Utils.EPS) return false;
         if (Math.abs(this.hiddenValue) > Utils.EPS) return false;
-        return this.tickCounter >= 20;
+        return this.tickCounter >= MAX_TICK;
     }
 
     @Override

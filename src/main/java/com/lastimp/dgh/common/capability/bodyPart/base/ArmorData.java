@@ -49,13 +49,13 @@ public class ArmorData implements Serializable {
             this.dirty = false;
         }
 
-        this.coolDown.forEach((key, vlue) -> this.coolDown.put(key, Math.max(0, vlue - Utils.DELTA)));
+        this.coolDown.forEach((key, vlue) -> this.coolDown.put(key, Math.max(0, vlue - Utils.delta())));
         this.resists.forEach((key, resist) -> {
             if (this.coolDown.get(key) > 0) return;
             var partRes = this.resists.get(key);
             var data = this.bodyData.get(key);
             partRes.forEach((res, value) -> {
-                value += (PlatformService.CONFIG.BLOCK_RECOVER_SPEED() + (data.locToTough(res) / 100)) * data.locToRes(res) / 100 * Utils.DELTA;
+                value += (PlatformService.CONFIG.BLOCK_RECOVER_SPEED() + (data.locToTough(res) / 100)) * data.locToRes(res) / 100 * Utils.delta();
                 partRes.put(res, Math.min(value, data.locToRes(res) / 100));
             });
         });

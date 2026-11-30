@@ -10,7 +10,7 @@ import java.nio.file.Path;
 public class ConfigNF implements IConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder()
             .comment("General settings")
-            .push("general_1.3.3");
+            .push("general_1.4");
 
     private static final ModConfigSpec.DoubleValue BODY_LIFE_FACTOR = BUILDER
             .comment("肢体血量系数")
@@ -179,6 +179,10 @@ public class ConfigNF implements IConfig {
     private static final ModConfigSpec.BooleanValue HARDCORE_CAN_SELFHEAL_WHEN_DOWN = BUILDER
             .comment("硬核选项-倒地时可自我治疗")
             .define("HARDCORE_CAN_SELFHEAL_WHEN_DOWN", true);
+
+    private static final ModConfigSpec.IntValue UPDATE_RATE = BUILDER
+            .comment("更新率（几tick更新一次）")
+            .defineInRange("UPDATE_RATE", 1, 1, 20);
 
     // 构建配置
     public static final ModConfigSpec SPEC = BUILDER.pop().build();
@@ -396,5 +400,10 @@ public class ConfigNF implements IConfig {
     @Override
     public boolean HARDCORE_CAN_SELFHEAL_WHEN_DOWN() {
         return HARDCORE_CAN_SELFHEAL_WHEN_DOWN.getAsBoolean();
+    }
+
+    @Override
+    public int UPDATE_RATE() {
+        return UPDATE_RATE.getAsInt();
     }
 }

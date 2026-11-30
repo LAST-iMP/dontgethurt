@@ -47,4 +47,5 @@ public interface IConfig {
     float BLOCK_RECOVER_DELAY();
     float BLOCK_RECOVER_SPEED();
     boolean HARDCORE_CAN_SELFHEAL_WHEN_DOWN();
+    int UPDATE_RATE();
 }

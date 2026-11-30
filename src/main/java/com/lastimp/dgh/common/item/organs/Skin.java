@@ -38,7 +38,7 @@ public class Skin extends AbstractOrgan {
     private void handleWoundCondition(ResourceLocation key, AbstractVisibleBody body, float factor, int num) {
         var condition = ConditionAccessor.get(key);
         if (body.abnormal(key) && body.getConditionValue(key) < condition.healingTS() * num * factor) {
-            body.healing(key, -condition.healingSpeed() * Utils.DELTA * factor);
+            body.healing(key, -condition.healingSpeed() * Utils.delta() * factor);
         }
     }
 

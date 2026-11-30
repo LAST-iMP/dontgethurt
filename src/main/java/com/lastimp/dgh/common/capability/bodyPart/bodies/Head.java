@@ -136,7 +136,7 @@ public class Head extends AbstractVisibleBody {
         if (!this.abnormal(WITHDRAW)) return;
 
         if (this.getConditionValue(WITHDRAW) > health.getComponent(BLOOD).getConditionValue(OPIATE_ADDICTED))
-            this.healing(WITHDRAW, -ConditionAccessor.get(WITHDRAW).healingSpeed() * Utils.DELTA);
+            this.healing(WITHDRAW, -ConditionAccessor.get(WITHDRAW).healingSpeed() * Utils.delta());
     }
 
     private void handleTraumaticShock(HealthCapability health) {
@@ -146,7 +146,7 @@ public class Head extends AbstractVisibleBody {
         if (value > 0.3f)
             health.getComponent(TORSO).injury(RESPIRATORY_ARREST, ConditionAccessor.get(RESPIRATORY_ARREST).maxValue());
         if (value > 0.1f)
-            this.injury(BRAIN_DAMAGE, value * 0.01f * Utils.DELTA);
+            this.injury(BRAIN_DAMAGE, value * 0.01f * Utils.delta());
     }
 
     private void handleBrainDamage(HealthCapability health) {
@@ -171,7 +171,7 @@ public class Head extends AbstractVisibleBody {
             brain_damage += 0.002f;
         }
         if (brain_damage > 0) {
-            this.injury(BRAIN_DAMAGE, brain_damage * Utils.DELTA);
+            this.injury(BRAIN_DAMAGE, brain_damage * Utils.delta());
         }
     }
 

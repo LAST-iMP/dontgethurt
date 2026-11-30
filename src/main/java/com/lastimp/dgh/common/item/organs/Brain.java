@@ -30,7 +30,7 @@ public class Brain extends AbstractOrgan {
         Head head = (Head) health.getComponent(BodyComponents.HEAD);
         int num = head.countOrganMatch(ModTags.BRAIN);
         float factor = Utils.sqrtFactor(num, 1f) / num;
-        head.healing(BRAIN_DAMAGE, -ConditionAccessor.get(BRAIN_DAMAGE).healingSpeed() * Utils.DELTA * factor);
+        head.healing(BRAIN_DAMAGE, -ConditionAccessor.get(BRAIN_DAMAGE).healingSpeed() * Utils.delta() * factor);
         return stack;
     }
 

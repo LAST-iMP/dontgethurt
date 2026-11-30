@@ -198,7 +198,7 @@ public abstract class AbstractVisibleBody extends AbstractBody {
             var factor = 0.25f;
             factor = this.abnormalWithHidden(OPEN_WOUND) || this.abnormalWithHidden(PASS_THROUGH) ? 1 : factor;
             factor = this.abnormalWithHidden(BURN) ? 2 : factor;
-            this.addConditionValue(BANDAGED, - bandage.healingSpeed() * Utils.DELTA * factor);
+            this.addConditionValue(BANDAGED, - bandage.healingSpeed() * Utils.delta() * factor);
             if (!isBandaged()) {
                 this.injury(BANDAGED_DIRTY, ConditionAccessor.get(BANDAGED_DIRTY).maxValue());
             }
@@ -208,10 +208,10 @@ public abstract class AbstractVisibleBody extends AbstractBody {
     private void handleHerb(LivingEntity entity) {
         if (!this.abnormal(HERB_BANDAGED)) return;
         if (entity.isInWaterRainOrBubble()) {
-            this.injury(HERB_BANDAGED, -0.1f * Utils.DELTA);
+            this.injury(HERB_BANDAGED, -0.1f * Utils.delta());
         }
         if (this.abnormal(SURGERY_INCISION)) {
-            this.injury(INFECTION, ConditionAccessor.get(INFECTION).healingSpeed() * 4 * Utils.DELTA);
+            this.injury(INFECTION, ConditionAccessor.get(INFECTION).healingSpeed() * 4 * Utils.delta());
         }
     }
 
@@ -257,10 +257,10 @@ public abstract class AbstractVisibleBody extends AbstractBody {
 
     private void handleBandageAcc(ResourceLocation condition, float acc) {
         if (isBandaged()) {
-            this.healingHidden(condition, - ConditionAccessor.get(condition).healingSpeed() * Utils.DELTA * (isBadBandaged() ? 1.0f : acc));
+            this.healingHidden(condition, - ConditionAccessor.get(condition).healingSpeed() * Utils.delta() * (isBadBandaged() ? 1.0f : acc));
         }
         if (isHerbed()) {
-            this.healingHidden(condition, - ConditionAccessor.get(condition).healingSpeed() * Utils.DELTA * (isBadBandaged() ? 1.0f : acc));
+            this.healingHidden(condition, - ConditionAccessor.get(condition).healingSpeed() * Utils.delta() * (isBadBandaged() ? 1.0f : acc));
         }
     }
 
@@ -280,9 +280,9 @@ public abstract class AbstractVisibleBody extends AbstractBody {
         if (food.getFoodLevel() < 16) return;
 
         if (this.abnormalOnlyHidden(condition)) {
-            this.healingHidden(condition, - ConditionAccessor.get(condition).healingSpeed() * Utils.DELTA * acc);
+            this.healingHidden(condition, - ConditionAccessor.get(condition).healingSpeed() * Utils.delta() * acc);
         } else {
-            this.healing(condition, - ConditionAccessor.get(condition).healingSpeed() * Utils.DELTA * acc);
+            this.healing(condition, - ConditionAccessor.get(condition).healingSpeed() * Utils.delta() * acc);
         }
         food.addExhaustion(consume);
     }
@@ -291,27 +291,27 @@ public abstract class AbstractVisibleBody extends AbstractBody {
         ConditionState state = this.getCondition(condition);
         float factor = this.countOrganMatch(ModTags.SKIN) > 0 ? 1 : 3;
         if (isBadBandaged()) {
-            this.injury(INFECTION, ConditionAccessor.get(INFECTION).healingSpeed() * Utils.DELTA * 3 * state.getTotalValue() * factor);
+            this.injury(INFECTION, ConditionAccessor.get(INFECTION).healingSpeed() * Utils.delta() * 3 * state.getTotalValue() * factor);
         } else if (!isBandaged() && !isHerbed()) {
-            this.injury(INFECTION, ConditionAccessor.get(INFECTION).healingSpeed() * Utils.DELTA * state.getTotalValue() * factor);
+            this.injury(INFECTION, ConditionAccessor.get(INFECTION).healingSpeed() * Utils.delta() * state.getTotalValue() * factor);
         }
     }
 
     public void cureInfection(float factor) {
         if (this.abnormal(OINTMENT))
-            this.healing(INFECTION, -ConditionAccessor.get(INFECTION).healingSpeed() * 3 * Utils.DELTA * factor);
+            this.healing(INFECTION, -ConditionAccessor.get(INFECTION).healingSpeed() * 3 * Utils.delta() * factor);
         else if (this.isBandaged() || isHerbed())
-            this.healing(INFECTION, -ConditionAccessor.get(INFECTION).healingSpeed() * 2 * Utils.DELTA * factor);
+            this.healing(INFECTION, -ConditionAccessor.get(INFECTION).healingSpeed() * 2 * Utils.delta() * factor);
         else if (!this.isBadBandaged())
-            this.healing(INFECTION, -ConditionAccessor.get(INFECTION).healingSpeed() * Utils.DELTA * factor);
+            this.healing(INFECTION, -ConditionAccessor.get(INFECTION).healingSpeed() * Utils.delta() * factor);
     }
 
     private void handleCombatStimulant(LivingEntity entity, ResourceLocation condition) {
         if (!entity.hasEffect(ModEffects.COMBAT_STIMULANT_EFFECT)) return;
         if (this.abnormalOnlyHidden(condition)) {
-            this.healingHidden(condition, -0.02f * Utils.DELTA);
+            this.healingHidden(condition, -0.02f * Utils.delta());
         } else {
-            this.healing(condition, -0.02f * Utils.DELTA);
+            this.healing(condition, -0.02f * Utils.delta());
         }
     }
 
@@ -325,21 +325,21 @@ public abstract class AbstractVisibleBody extends AbstractBody {
         }
 
         if (this.abnormal(PLASTER_CAST) && this.boneCrafted() == null)
-            this.healingHidden(FRACTURE, -ConditionAccessor.get(FRACTURE).healingSpeed() * Utils.DELTA);
+            this.healingHidden(FRACTURE, -ConditionAccessor.get(FRACTURE).healingSpeed() * Utils.delta());
     }
 
     private void handleSurgery(HealthCapability health) {
         Head head = (Head) health.getComponent(HEAD);
         float factor = health.safeSurgery() ? 0.1f : 1;
         if (this.abnormal(SURGERY_INCISION)) {
-            head.injury(TRAUMATIC_SHOCK, 0.02f * Utils.DELTA * factor);
+            head.injury(TRAUMATIC_SHOCK, 0.02f * Utils.delta() * factor);
         }
         if (this.abnormal(RETRACTED_SKIN))
-            head.injury(TRAUMATIC_SHOCK, 0.02f * Utils.DELTA * factor);
+            head.injury(TRAUMATIC_SHOCK, 0.02f * Utils.delta() * factor);
         if (this.abnormal(DRILLED_BONES))
-            head.injury(TRAUMATIC_SHOCK, 0.015f * Utils.DELTA * factor);
+            head.injury(TRAUMATIC_SHOCK, 0.015f * Utils.delta() * factor);
         if (this.abnormal(SAWED_BONES))
-            head.injury(TRAUMATIC_SHOCK, 0.015f * Utils.DELTA * factor);
+            head.injury(TRAUMATIC_SHOCK, 0.015f * Utils.delta() * factor);
     }
 
     private void handleBleeding() {
@@ -356,13 +356,13 @@ public abstract class AbstractVisibleBody extends AbstractBody {
 
         if (!this.canHurtBone()) return;
         if (blood.abnormal(OXYGEN)) {
-            this.injury(BONE_DAMAGE, blood.getConditionValue(OXYGEN) * 1.1f * ConditionAccessor.get(BONE_DAMAGE).healingSpeed() * Utils.DELTA);
+            this.injury(BONE_DAMAGE, blood.getConditionValue(OXYGEN) * 1.1f * ConditionAccessor.get(BONE_DAMAGE).healingSpeed() * Utils.delta());
         }
         if (blood.abnormal(SEPSIS)) {
-            this.injury(BONE_DAMAGE, blood.getConditionValue(SEPSIS) * 2 * ConditionAccessor.get(BONE_DAMAGE).healingSpeed() * Utils.DELTA);
+            this.injury(BONE_DAMAGE, blood.getConditionValue(SEPSIS) * 2 * ConditionAccessor.get(BONE_DAMAGE).healingSpeed() * Utils.delta());
         }
         if (!health.isHaveKidney()) {
-            this.injury(BONE_DAMAGE, blood.getConditionValue(SEPSIS) * 4 * ConditionAccessor.get(BONE_DAMAGE).healingSpeed() * Utils.DELTA);
+            this.injury(BONE_DAMAGE, blood.getConditionValue(SEPSIS) * 4 * ConditionAccessor.get(BONE_DAMAGE).healingSpeed() * Utils.delta());
         }
     }
 

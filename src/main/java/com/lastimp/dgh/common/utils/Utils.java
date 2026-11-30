@@ -1,5 +1,6 @@
 package com.lastimp.dgh.common.utils;
 
+import com.lastimp.dgh.common.PlatformService;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.Holder;
@@ -31,6 +32,10 @@ public abstract class Utils {
     public static final float EPS = 0.0001f;
 
     public static final RandomSource randomSource = RandomSource.create(987654321);
+
+    public static float delta() {
+        return 0.05f * PlatformService.CONFIG.UPDATE_RATE();
+    }
 
     public static void drop(Item item, LivingEntity entity, int amount) {
         var stack=  new ItemStack(item, amount);

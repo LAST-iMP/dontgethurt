@@ -34,7 +34,7 @@ public class Liver extends AbstractOrgan {
         float factor = Utils.sqrtFactor(num, 0.5f) / num;
 
         if (blood.sepsis() <= Utils.EPS) {
-            blood.healing(SEPSIS, -ConditionAccessor.get(SEPSIS).healingSpeed() * Utils.DELTA * factor);
+            blood.healing(SEPSIS, -ConditionAccessor.get(SEPSIS).healingSpeed() * Utils.delta() * factor);
         }
 
         BodyComponents.VISIBLE_BODIES.stream().map(health::getComponent).forEach(visibleBody ->

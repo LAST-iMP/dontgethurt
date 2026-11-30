@@ -30,7 +30,7 @@ public class Muscle extends AbstractOrgan {
 
         var condition = ConditionAccessor.get(INTERNAL_INJURY);
         if (body.abnormal(INTERNAL_INJURY) && body.getConditionValue(INTERNAL_INJURY) < condition.healingTS() * num * factor) {
-            body.healing(INTERNAL_INJURY, -ConditionAccessor.get(INTERNAL_INJURY).healingSpeed() * Utils.DELTA * factor);
+            body.healing(INTERNAL_INJURY, -ConditionAccessor.get(INTERNAL_INJURY).healingSpeed() * Utils.delta() * factor);
         }
         return stack;
     }

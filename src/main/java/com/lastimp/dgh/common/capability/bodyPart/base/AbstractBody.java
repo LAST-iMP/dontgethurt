@@ -195,7 +195,7 @@ public abstract class AbstractBody implements Serializable {
             if (!this.abnormal(key)) continue;
             var condition = ConditionAccessor.get(key);
             if (this.getConditionValue(key) < condition.healingTS() + Utils.EPS)
-                this.healing(key, - condition.healingSpeed() * Utils.DELTA);
+                this.healing(key, - condition.healingSpeed() * Utils.delta());
         }
     }
 

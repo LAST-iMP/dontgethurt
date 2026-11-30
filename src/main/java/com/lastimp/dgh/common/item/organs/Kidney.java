@@ -31,7 +31,7 @@ public class Kidney extends AbstractOrgan {
         float factor = Utils.sqrtFactor(num / 2, 0.5f) / num;
 
         BodyComponents.VISIBLE_BODIES.stream().map(health::getComponent).forEach(visibleBody ->
-                visibleBody.healing(BONE_DAMAGE, -ConditionAccessor.get(BONE_DAMAGE).healingSpeed() * Utils.DELTA * factor)
+                visibleBody.healing(BONE_DAMAGE, -ConditionAccessor.get(BONE_DAMAGE).healingSpeed() * Utils.delta() * factor)
         );
         return stack;
     }

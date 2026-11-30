@@ -133,11 +133,11 @@ public class Blood extends AbstractBody {
             if (body.abnormal(BLEED))
                 this.bloodLost += body.getConditionValue(BLEED) * PlatformService.CONFIG.BLEED_VOLUME_RATIO();
         }
-        this.injury(BLOOD_LOSS, this.bloodLost * Utils.DELTA);
+        this.injury(BLOOD_LOSS, this.bloodLost * Utils.delta());
 
         float blood_loss_healing = ConditionAccessor.get(BLOOD_LOSS).healingSpeed();
         blood_loss_healing = Math.max(0, blood_loss_healing - bloodLost * 2);
-        this.healing(BLOOD_LOSS, -blood_loss_healing * Utils.DELTA);
+        this.healing(BLOOD_LOSS, -blood_loss_healing * Utils.delta());
     }
 
     private void handleOxygen(HealthCapability health, LivingEntity entity) {
@@ -152,20 +152,20 @@ public class Blood extends AbstractBody {
         var bloodPressure = this.getConditionValue(BLOOD_PRESSURE);
         if (bloodPressure < 0.7) {
             if (this.getConditionValue(OXYGEN) < (0.7 - bloodPressure)) {
-                this.injury(OXYGEN, 0.5f * ConditionAccessor.get(OXYGEN).healingSpeed() * Utils.DELTA);
+                this.injury(OXYGEN, 0.5f * ConditionAccessor.get(OXYGEN).healingSpeed() * Utils.delta());
                 oxygenLost = true;
             }
         }
         var torso = health.getComponent(TORSO);
         if (torso.abnormal(HEARTRATE_STOP)) {
-            this.injury(OXYGEN, ConditionAccessor.get(OXYGEN).healingSpeed() * Utils.DELTA);
+            this.injury(OXYGEN, ConditionAccessor.get(OXYGEN).healingSpeed() * Utils.delta());
             oxygenLost = true;
         }
     }
 
     private void handleOpiateAddicted(HealthCapability health, LivingEntity entity) {
         if (entity.hasEffect(ModEffects.COMBAT_STIMULANT_EFFECT)) {
-            this.injury(OPIATE_ADDICTED, Utils.DELTA * 0.0026f);
+            this.injury(OPIATE_ADDICTED, Utils.delta() * 0.0026f);
         }
     }
 
@@ -173,19 +173,19 @@ public class Blood extends AbstractBody {
         if (this.abnormal(OPIATE_ADDICTED)) {
             Head head = (Head) health.getComponent(HEAD);
             if (head.getConditionValue(WITHDRAW) < this.getConditionValue(OPIATE_ADDICTED) && !health.getComponent(TORSO).abnormal(ANALGESIA))
-                head.injury(WITHDRAW, this.getConditionValue(OPIATE_ADDICTED) * Utils.DELTA * PlatformService.CONFIG.WITHDRAW_RATIO());
+                head.injury(WITHDRAW, this.getConditionValue(OPIATE_ADDICTED) * Utils.delta() * PlatformService.CONFIG.WITHDRAW_RATIO());
         }
     }
 
     private void handlePressure(HealthCapability health) {
         var torso = health.getComponent(TORSO);
         if (torso.abnormal(HEARTRATE_IRREGULAR) && this.getConditionValue(BLOOD_PRESSURE) > 1.0 - torso.getConditionValue(HEARTRATE_IRREGULAR)) {
-            this.injury(BLOOD_PRESSURE, -0.05f * Utils.DELTA);
+            this.injury(BLOOD_PRESSURE, -0.05f * Utils.delta());
         } else if (torso.abnormal(HEARTRATE_STOP)) {
             this.setConditionValue(BLOOD_PRESSURE, ConditionAccessor.get(BLOOD_PRESSURE).minValue());
         } else if (this.abnormal(BLOOD_PRESSURE)) {
             int factor = (this.getConditionValue(BLOOD_PRESSURE) > ConditionAccessor.get(BLOOD_PRESSURE).defaultValue()) ? -1 : 1;
-            this.healing(BLOOD_PRESSURE, factor * ConditionAccessor.get(BLOOD_PRESSURE).healingSpeed() * Utils.DELTA);
+            this.healing(BLOOD_PRESSURE, factor * ConditionAccessor.get(BLOOD_PRESSURE).healingSpeed() * Utils.delta());
         }
     }
 
@@ -204,18 +204,18 @@ public class Blood extends AbstractBody {
         this.sepsis += infection * ConditionAccessor.get(SEPSIS).healingSpeed() / 0.5f;
         this.sepsis += gangrene * ConditionAccessor.get(SEPSIS).healingSpeed() / 0.15f;
         this.sepsis += foreign_object * ConditionAccessor.get(SEPSIS).healingSpeed() / 0.15f;
-        health.getComponent(BLOOD).injury(SEPSIS, this.sepsis * Utils.DELTA);
+        health.getComponent(BLOOD).injury(SEPSIS, this.sepsis * Utils.delta());
 
         if (this.abnormal(ANTIBIOTICS) && this.getConditionValue(OXYGEN) < 0.3f && this.getConditionValue(BLOOD_PRESSURE) > 0.7f) {
-            this.healing(SEPSIS, -ConditionAccessor.get(SEPSIS).healingSpeed() * Utils.DELTA * 2);
+            this.healing(SEPSIS, -ConditionAccessor.get(SEPSIS).healingSpeed() * Utils.delta() * 2);
         }
     }
 
     private void handleCombatStimulant(HealthCapability health, LivingEntity entity) {
         if (!entity.hasEffect(ModEffects.COMBAT_STIMULANT_EFFECT)) return;
-        this.healing(BLOOD_LOSS, -0.02f * Utils.DELTA);
+        this.healing(BLOOD_LOSS, -0.02f * Utils.delta());
         var head = health.getComponent(HEAD);
-        head.healing(WITHDRAW, -0.02f * Utils.DELTA);
+        head.healing(WITHDRAW, -0.02f * Utils.delta());
     }
 
     public float bloodLost() {

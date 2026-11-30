@@ -27,7 +27,7 @@ public class Heart extends AbstractOrgan {
         int num = torso.countOrganMatch(ModTags.HEART);
         float factor = Utils.sqrtFactor(num, 0.5f) / num;
         if (torso.heartStable()) {
-            torso.addHeartRate(-Utils.DELTA / 30.0f * factor);
+            torso.addHeartRate(-Utils.delta() / 30.0f * factor);
         }
 
         return stack;
