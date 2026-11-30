@@ -48,6 +48,17 @@ public abstract class ModOverlay {
     }
 
     public static void renderDyingOverlay(LocalPlayer player, GuiGraphics graphics) {
+        if (!HealthCapability.getAndApply(player, HealthCapability::isDying, false)) {
+            graphics.drawCenteredString(ClientAccessor.mc().font,
+                    Component.literal("暂时昏迷"),
+                    graphics.guiWidth() / 2, graphics.guiHeight() / 2 - 15 - 50, 0xFFFFFFFF
+            );
+        } else {
+            graphics.drawCenteredString(ClientAccessor.mc().font,
+                    Component.literal("濒临死亡"),
+                    graphics.guiWidth() / 2, graphics.guiHeight() / 2 - 15 - 50, 0xFFFFFFFF
+            );
+        }
         if (!HealthCapability.isDown(player)) return;
         if (!HealthCapability.getAndApply(player, HealthCapability::isDying, false)) {
             graphics.drawCenteredString(ClientAccessor.mc().font,
