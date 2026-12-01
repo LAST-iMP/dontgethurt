@@ -75,6 +75,9 @@ repositories {
             includeGroup "curse.maven"
         }
     }
+    repositories {
+        maven { url "https://maven.shedaniel.me/" }
+    }
 }
 
 mixin {
@@ -100,6 +103,9 @@ dependencies {
 
     compileOnly fg.deobf("curse.maven:touhou-little-maid-355044:7307720-sources-7307731")
     runtimeOnly fg.deobf("curse.maven:touhou-little-maid-355044:7307720-sources-7307731")
+
+    compileOnly fg.deobf("curse.maven:cloth-config-348521:5729105")
+    runtimeOnly fg.deobf("curse.maven:cloth-config-348521:5729105")
 
     runtimeOnly fg.deobf("curse.maven:touhou-little-maid-spell-1290017:7534684")
 

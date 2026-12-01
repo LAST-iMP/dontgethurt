@@ -23,6 +23,7 @@ public class ModLanguageProvider extends LanguageProvider {
     protected void addTranslations() {
         this.add("itemGroup.dgh", "dgh");
 
+        this.addConfigTranslations();
 
         this.add(BodyCondition.BURN.toString(), "烧伤");
         this.add(BodyCondition.INTERNAL_INJURY.toString(), "内伤");
@@ -240,5 +241,121 @@ public class ModLanguageProvider extends LanguageProvider {
         this.add("item.minecraft.lingering_potion.effect." + potionName, "滞留型" + translation);
         // 药箭（如果你允许合成）
         this.add("item.minecraft.tipped_arrow.effect." + potionName, translation + "之箭");
+    }
+
+    private void addConfigTranslations() {
+        boolean english = false;
+
+        this.add("dgh.config.dgh",
+                english ? "Don't Get Hurt Configuration" : "DGH配置");
+
+        this.add("dgh.config.general",
+                english ? "General Settings" : "通用设置");
+
+        this.add("dgh.config.invalid",
+                english ? "Invalid value or value out of range" : "数值无效或超出允许范围");
+
+        this.add("dgh.config.not_loaded",
+                english ? "Configuration is not loaded. Enter a world and try again."
+                        : "配置尚未加载，请进入世界后再打开。");
+
+        addConfigOption(english, "BODY_LIFE_FACTOR",
+                "身体生命值系数", "Body Health Multiplier");
+        addConfigOption(english, "TRADITION_HEALING",
+                "原版回血直接治疗伤势", "Convert Vanilla Healing into Injury Treatment");
+        addConfigOption(english, "HEALTH_SHIELD_REDU",
+                "临时生命值衰减系数（越大越慢）", "Temporary Health Decay Factor (Higher Is Slower)");
+        addConfigOption(english, "HEALING_FACTOR",
+                "外部治疗倍率", "External Healing Multiplier");
+        addConfigOption(english, "BANDAGE_ACC",
+                "绷带治疗加速倍率", "Bandage Healing Multiplier");
+
+        addConfigOption(english, "BURN_BLEED_RATIO",
+                "烧伤出血系数", "Burn Bleeding Factor");
+        addConfigOption(english, "INTERNAL_BLEED_RATIO",
+                "内伤出血系数", "Internal Injury Bleeding Factor");
+        addConfigOption(english, "OPEN_WOUND_BLEED_RATIO",
+                "开放伤出血系数", "Open Wound Bleeding Factor");
+        addConfigOption(english, "INTERNAL_FOOD_HEALING",
+                "饱食度治疗加速倍率", "Food Healing Multiplier");
+        addConfigOption(english, "BLEED_VOLUME_RATIO",
+                "出血转化为失血的系数", "Bleeding to Blood Loss Factor");
+        addConfigOption(english, "WITHDRAW_RATIO",
+                "成瘾转化为戒断的系数", "Addiction to Withdrawal Factor");
+
+        addConfigOption(english, "BASE_SELF_HEALING_TIME",
+                "伤势自愈时间系数", "Injury Recovery Time Factor");
+        addConfigOption(english, "BASE_MED_AVAILABLE_TIME",
+                "药物持续时间系数", "Medicine Duration Factor");
+        addConfigOption(english, "VOLUME_SELF_HEALING_TIME",
+                "血容量与血压恢复时间系数", "Blood Volume and Pressure Recovery Time Factor");
+
+        addConfigOption(english, "RESISTANCE_CONVERT_RATIO",
+                "伤势治愈转化为抗性的系数", "Recovery to Resistance Factor");
+        addConfigOption(english, "RESISTANCE_MAX",
+                "抗性上限", "Maximum Resistance");
+
+        addConfigOption(english, "BASE_DISLOCATION_THRESHOLD",
+                "脱臼触发阈值", "Dislocation Threshold");
+        addConfigOption(english, "BASE_FRACTURE_THRESHOLD",
+                "骨折触发阈值", "Fracture Threshold");
+        addConfigOption(english, "BASE_DISLOCATION_MAX_PROB",
+                "脱臼概率上限", "Maximum Dislocation Chance");
+        addConfigOption(english, "BASE_FRACTURE_MAX_PROB",
+                "骨折概率上限", "Maximum Fracture Chance");
+        addConfigOption(english, "FRACTURE_ARTERIAL_PROB",
+                "骨折导致动脉出血的概率", "Arterial Bleeding Chance from Fractures");
+        addConfigOption(english, "FRACTURE_BLOOD_RATIO",
+                "动脉出血导致失血的速度", "Blood Loss Rate from Arterial Bleeding");
+        addConfigOption(english, "BASE_PNEUMOTHORAX_PROB",
+                "气胸发生概率", "Pneumothorax Chance");
+        addConfigOption(english, "BASE_AMPUTATION_THRESHOLD",
+                "创伤性截肢触发阈值", "Traumatic Amputation Threshold");
+        addConfigOption(english, "BASE_AMPUTATION_MAX_PROB",
+                "创伤性截肢概率上限", "Maximum Traumatic Amputation Chance");
+
+        addConfigOption(english, "ALLOW_DOWN",
+                "允许濒死倒地", "Allow Downed State");
+        addConfigOption(english, "PLAYER_DOCTOR_HEALING",
+                "允许医生村民治疗", "Enable Doctor Villager Treatment");
+        addConfigOption(english, "BYPASS_BRAIN_DAMAGE_PROB",
+                "头部贯穿伤导致脑损伤的概率", "Brain Damage Chance from Penetrating Head Injuries");
+        addConfigOption(english, "BYPASS_FOREIGN_PROB",
+                "贯穿伤产生体内异物的概率", "Foreign Object Chance from Penetrating Injuries");
+        addConfigOption(english, "DOWN_GLOWING",
+                "倒地时发光", "Glow While Downed");
+        addConfigOption(english, "PLAYER_DOWN_MOVING",
+                "允许倒地爬行", "Allow Crawling While Downed");
+        addConfigOption(english, "DAMAGE_PART_STRICK_LEVEL",
+                "受伤部位判定严格等级", "Hit Location Strictness");
+        addConfigOption(english, "LIMITED_BODY_PART_VITALITY_LOST",
+                "限制单个身体部位的生命力损失", "Limit Vitality Loss per Body Part");
+        addConfigOption(english, "ENABLE_LIVING_EFFECT",
+                "启用长生久视效果", "Enable the Keep Living Effect");
+        addConfigOption(english, "ENABLE_SELF_SUICIDE",
+                "允许放弃治疗", "Allow Giving Up");
+
+        addConfigOption(english, "SMALL_CONDITION_X",
+                "健康小人水平位置", "Body HUD X Position");
+        addConfigOption(english, "SMALL_CONDITION_Y",
+                "健康小人垂直位置", "Body HUD Y Position");
+        addConfigOption(english, "SMALL_CONDITION_DISAPPEAR_DELAY",
+                "健康小人显示时间（-1：常显，-2：隐藏）",
+                "Body HUD Display Time (-1: Always, -2: Hidden)");
+
+        addConfigOption(english, "ARMOR_RECALCULATE",
+                "启用自定义护甲计算", "Enable Custom Armor Calculation");
+        addConfigOption(english, "BLOCK_RECOVER_DELAY",
+                "护甲格挡恢复延迟", "Armor Block Recovery Delay");
+        addConfigOption(english, "BLOCK_RECOVER_SPEED",
+                "护甲格挡恢复速度", "Armor Block Recovery Speed");
+        addConfigOption(english, "HARDCORE_CAN_SELFHEAL_WHEN_DOWN",
+                "允许倒地时自我治疗", "Allow Self-Treatment While Downed");
+        addConfigOption(english, "UPDATE_RATE",
+                "身体更新间隔（游戏刻）", "Body Update Interval (Ticks)");
+    }
+
+    private void addConfigOption(boolean english, String key, String chinese, String englishText) {
+        this.add("dgh.config.option." + key, english ? englishText : chinese);
     }
 }
