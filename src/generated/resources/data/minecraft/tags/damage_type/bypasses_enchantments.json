@@ -1,11 +1,11 @@
 {
   "values": [
-    "dgh:surgery",
-    "dgh:open_wound",
     "dgh:brain_damage",
-    "dgh:cant_breath",
     "dgh:bleed",
-    "dgh:burn",
-    "dgh:internal_injury"
+    "dgh:open_wound",
+    "dgh:internal_injury",
+    "dgh:surgery",
+    "dgh:cant_breath",
+    "dgh:burn"
   ]
 }

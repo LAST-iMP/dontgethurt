@@ -98,7 +98,7 @@ public class ConfigNF implements IConfig {
 
     private static final ModConfigSpec.DoubleValue FRACTURE_BLOOD_RATIO = BUILDER
             .comment("动脉出血-失血速度")
-            .defineInRange("FRACTURE_ARTERIAL_PROB", 0.015, 0, 1.0);
+            .defineInRange("FRACTURE_BLOOD_RATIO", 0.015, 0, 1.0);
 
     private static final ModConfigSpec.DoubleValue BASE_PNEUMOTHORAX_PROB = BUILDER
             .comment("气胸概率")
