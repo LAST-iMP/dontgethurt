@@ -110,6 +110,12 @@ dependencies {
     compileOnly "curse.maven:cloth-config-348521:5729127"
     localRuntime "curse.maven:cloth-config-348521:5729127"
 
+    compileOnly "curse.maven:cybernetics-1430192:9701739"
+    localRuntime "curse.maven:cybernetics-1430192:9701739"
+
+    compileOnly "curse.maven:cyberware-reforged-1401640:8531888"
+    localRuntime "curse.maven:cyberware-reforged-1401640:8531888"
+
     compileOnly files('libs/iseng-1.1.jar')
 }
 
