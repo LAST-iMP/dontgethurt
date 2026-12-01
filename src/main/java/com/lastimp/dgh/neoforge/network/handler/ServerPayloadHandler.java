@@ -32,7 +32,7 @@ public class ServerPayloadHandler {
 
             HealthCapability.getAndApply(target, health -> PlatformService.NETWORK.sendToPlayer(
                     (ServerPlayer) context.player(),
-                    MyReadAllConditionData.getInstance(uuid, target.getId(), health.serialize(sender.registryAccess()), OperationType.valueOf(data.oper()))
+                    MyReadAllConditionData.getInstance(uuid, target.getId(), health.healthDisplaySerialize(sender.registryAccess()), OperationType.valueOf(data.oper()))
             ));
         })
         .exceptionally(e -> {

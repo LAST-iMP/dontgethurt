@@ -1,6 +1,7 @@
 
 package com.lastimp.dgh.neoforge;
 
+import com.lastimp.dgh.api.impl.BodyFunctionAPI;
 import com.lastimp.dgh.common.PlatformService;
 import com.lastimp.dgh.common.capability.bodyPart.ConditionAccessor;
 import com.lastimp.dgh.common.config.ModConfigs;
@@ -12,6 +13,7 @@ import com.lastimp.dgh.neoforge.entry.register.ModCapabilities;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.GameRules;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 import net.neoforged.bus.api.IEventBus;
@@ -43,6 +45,7 @@ public class DontGetHurt {
         RegistryHandlerNF.VILLAGER_PROFESSION.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(this::loadComplete);
 
         NeoForge.EVENT_BUS.register(this);
     }
@@ -60,5 +63,10 @@ public class DontGetHurt {
         Utils.LOGGER.info("HELLO FROM COMMON SETUP");
         event.enqueueWork(ModConfigs::loadExternalList);
         event.enqueueWork(ConditionAccessor::init);
+    }
+
+    private void loadComplete(final FMLLoadCompleteEvent event) {
+        event.enqueueWork(ConditionAccessor::frozen);
+        event.enqueueWork(BodyFunctionAPI::frozen);
     }
 }

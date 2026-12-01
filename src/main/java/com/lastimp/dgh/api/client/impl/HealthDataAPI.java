@@ -46,7 +46,7 @@ public class HealthDataAPI implements IHealthDataAPI {
     public void updateHealthDisplayData(UUID uuid, CompoundTag tag) {
         check(uuid);
         var data = healthDisplayData.get(uuid);
-        data.deserialize(ClientAccessor.getPlayerOrThrow().registryAccess(), tag);
+        data.healthDisplayDeserialize(ClientAccessor.getPlayerOrThrow().registryAccess(), tag);
         callBackWhenUpdated.get(uuid).values().forEach(callback -> callback.accept(data));
     }
 

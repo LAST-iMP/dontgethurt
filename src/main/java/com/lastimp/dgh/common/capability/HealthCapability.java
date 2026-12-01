@@ -1,6 +1,10 @@
 
 package com.lastimp.dgh.common.capability;
 
+import com.lastimp.dgh.api.DGH_API;
+import com.lastimp.dgh.api.bodyFunction.BodyFunctionKey;
+import com.lastimp.dgh.common.capability.bodyFunction.BodyFunctionBinding;
+import com.lastimp.dgh.common.capability.bodyFunction.BodyFunctionRuntime;
 import com.lastimp.dgh.common.capability.bodyPart.ConditionAccessor;
 import com.lastimp.dgh.common.PlatformService;
 import com.lastimp.dgh.common.capability.bodyPart.base.ArmorData;
@@ -74,6 +78,7 @@ public class HealthCapability implements Serializable {
     @Getter
     private UUID lastHealer = UUID.randomUUID();
     private final ArmorData armorData = new ArmorData();
+    private final Map<ResourceLocation, BodyFunctionBinding> bodyFunctionBinding = new HashMap<>();
     //同步属性
     @Getter
     private int armBreak = 0;
@@ -106,6 +111,8 @@ public class HealthCapability implements Serializable {
     @Getter
     private final List<InjuryRecord> lastDeathDirectInjury = new LinkedList<>();
     private int updateFrame = Utils.randomSource.nextInt() % PlatformService.CONFIG.UPDATE_RATE();
+    @Getter
+    private final BodyFunctionRuntime bodyFunctionRuntime = new BodyFunctionRuntime();
 
     public HealthCapability() {
         oxygenMask.addAllowed(ModTags.OXYGEN_SUPPLIERS);
@@ -212,6 +219,7 @@ public class HealthCapability implements Serializable {
     public HealthCapability update(LivingEntity entity) {
         if (--this.updateFrame > 0)
             return this;
+        DGH_API.refreshBodyFunction(this, entity);
         this.updateALLEquipments(entity);
         if (!this.isFrozen())
             this.body.update(this, entity);
@@ -415,7 +423,12 @@ public class HealthCapability implements Serializable {
         this.lastDeathDirectInjury.addAll(lastDeathDirectInjury);
     }
 
+    public Set<BodyFunctionBinding> getBodyFunctionBinding() {
+        return Set.copyOf(bodyFunctionBinding.values());
+    }
+
     //*********************序列化*********************//
+    //外观显示序列化
     public CompoundTag lightSerializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("armBreak", this.armBreak);
@@ -430,14 +443,33 @@ public class HealthCapability implements Serializable {
         tag.put("body", this.body.lightSerializeNBT());
         return tag;
     }
-
+    //死亡序列化
     public CompoundTag deathSerializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         tag.put("body", this.body.deathSerializeNBT(provider));
         serializeRecord("directInjury", this.directInjury, tag, provider);
+
+        ListTag bindingList = new ListTag();
+        for (var binding : this.bodyFunctionBinding.values()) {
+            bindingList.add(binding.serialize());
+        }
+        tag.put("bodyFunctionBindings", bindingList);
         return tag;
     }
-
+    //健康面板序列化
+    public CompoundTag healthDisplaySerialize(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.put("body", this.body.serialize(provider));
+        tag.putFloat("playerVitality", this.vitality);
+        tag.put("oxygenMask", this.oxygenMask.serialize(provider));
+        tag.put("autoPulse", this.autoPulse.serialize(provider));
+        tag.putInt("oxygenMaskCoolDown", this.oxygenMaskCoolDown);
+        tag.putInt("autoPulseCoolDown", this.autoPulseCoolDown);
+        tag.put("armor", this.armorData.serialize(provider));
+        tag.putInt("healthPhase", this.healthPhase.ordinal());
+        return tag;
+    }
+    //全量序列化
     @Override
     public CompoundTag serialize(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
@@ -458,15 +490,21 @@ public class HealthCapability implements Serializable {
 
         serializeRecord("directInjury", this.directInjury, tag, provider);
         serializeRecord("lastDeathDirectInjury", this.lastDeathDirectInjury, tag, provider);
+
+        ListTag bindingList = new ListTag();
+        for (var binding : this.bodyFunctionBinding.values()) {
+            bindingList.add(binding.serialize());
+        }
+        tag.put("bodyFunctionBindings", bindingList);
         return tag;
     }
-
+    //病历序列化
     private static void serializeRecord(String key, List<InjuryRecord> recordList, CompoundTag tag, HolderLookup.Provider provider) {
         ListTag listTag = new ListTag();
         recordList.forEach((record) -> listTag.add(listTag.size(), record.serialize(provider)));
         tag.put(key, listTag);
     }
-
+    //外观显示反序列化
     public void lightDeserializeNBT(CompoundTag nbt) {
         if (nbt == null) return;
         this.armBreak = nbt.getInt("armBreak");
@@ -480,13 +518,31 @@ public class HealthCapability implements Serializable {
         this.body.lightDeserializeNBT(nbt.getCompound("body"));
         this.healthPhase = HealthPhase.values()[nbt.getInt("healthPhase")];
     }
-
+    //死亡反序列化
     public void respawnDeserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         this.body.respawnDeserializeNBT(provider, nbt.getCompound("body"));
         deserializeRecord("directInjury", this.lastDeathDirectInjury, nbt, provider);
         this.isDirty = true;
-    }
 
+        ListTag bindingList = nbt.getList("bodyFunctionBindings", ListTag.TAG_COMPOUND);
+        this.bodyFunctionBinding.clear();
+        bindingList.forEach(tag -> {
+            BodyFunctionBinding binding = BodyFunctionBinding.deserialize((CompoundTag) tag);
+            this.bodyFunctionBinding.put(binding.providerId(), binding);
+        });
+    }
+    //健康面板反序列化
+    public void healthDisplayDeserialize(HolderLookup.Provider provider, CompoundTag nbt) {
+        this.body.deserialize(provider, nbt.getCompound("body"));
+        this.vitality = nbt.getFloat("playerVitality");
+        this.oxygenMask.deserialize(provider, nbt.getCompound("oxygenMask"));
+        this.autoPulse.deserialize(provider, nbt.getCompound("autoPulse"));
+        this.oxygenMaskCoolDown = nbt.getInt("oxygenMaskCoolDown");
+        this.autoPulseCoolDown = nbt.getInt("autoPulseCoolDown");
+        this.armorData.deserialize(provider, nbt.getCompound("armor"));
+        this.healthPhase = HealthPhase.values()[nbt.getInt("healthPhase")];
+    }
+    //全量反序列化
     @Override
     public void deserialize(HolderLookup.Provider provider, CompoundTag nbt) {
         this.body.deserialize(provider, nbt.getCompound("body"));
@@ -507,9 +563,16 @@ public class HealthCapability implements Serializable {
 
         deserializeRecord("directInjury", this.directInjury, nbt, provider);
         deserializeRecord("lastDeathDirectInjury", this.lastDeathDirectInjury, nbt, provider);
+
+        ListTag bindingList = nbt.getList("bodyFunctionBindings", ListTag.TAG_COMPOUND);
+        this.bodyFunctionBinding.clear();
+        bindingList.forEach(tag -> {
+            BodyFunctionBinding binding = BodyFunctionBinding.deserialize((CompoundTag) tag);
+            this.bodyFunctionBinding.put(binding.providerId(), binding);
+        });
         this.isDirty = true;
     }
-
+    //病历反序列化
     private static void deserializeRecord(String key, List<InjuryRecord> recordList, CompoundTag nbt, HolderLookup.Provider provider) {
         ListTag listTag = nbt.getList(key, ListTag.TAG_COMPOUND);
         recordList.clear();
@@ -530,5 +593,10 @@ public class HealthCapability implements Serializable {
 
     public void clearLastDeathDirectInjury() {
         this.lastDeathDirectInjury.clear();
+    }
+
+    public void setBodyFunctionBinding(ResourceLocation providerId, Set<BodyFunctionKey> keys, int schemaVersion) {
+        this.bodyFunctionBinding.put(providerId, new BodyFunctionBinding(providerId, keys, schemaVersion));
+        this.bodyFunctionRuntime.reset();
     }
 }

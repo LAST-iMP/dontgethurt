@@ -44,10 +44,4 @@ public record MyReadAllConditionData(long id_most, long id_least, int entityID, 
                 operation.toString()
         );
     }
-
-    public static HealthCapability getHealthFromInstance(CompoundTag tag, HolderLookup.Provider provider) {
-        HealthCapability health = new HealthCapability();
-        health.deserialize(provider, tag);
-        return health;
-    }
 }

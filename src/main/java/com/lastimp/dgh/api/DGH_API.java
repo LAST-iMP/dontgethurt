@@ -1,5 +1,8 @@
 package com.lastimp.dgh.api;
 
+import com.lastimp.dgh.api.bodyFunction.IBodyFunctionProvider;
+import com.lastimp.dgh.api.bodyFunction.IBodyFunctionAPI;
+import com.lastimp.dgh.api.impl.BodyFunctionAPI;
 import com.lastimp.dgh.api.impl.ConditionAPI;
 import com.lastimp.dgh.api.impl.HealingAPI;
 import com.lastimp.dgh.common.capability.HealthCapability;
@@ -23,6 +26,7 @@ import java.util.function.Consumer;
 public abstract class DGH_API {
     public static final IConditionAPI conditionAPI = new ConditionAPI();
     public static final IHealingAPI healingAPI = new HealingAPI();
+    public static final IBodyFunctionAPI bodyFunctionAPI = new BodyFunctionAPI();
 
     public static BodyCondition.ConditionBuilder registerCondition(ResourceLocation name, ResourceLocation texture, ComponentLevel components) {
         return conditionAPI.registerCondition(name, texture, components);
@@ -60,4 +64,11 @@ public abstract class DGH_API {
         return healingAPI.handleBagHealing(stack, player, target, component);
     }
 
+    public static void registerBodyFunctionProvider(IBodyFunctionProvider provider) {
+        bodyFunctionAPI.registerProvider(provider);
+    }
+
+    public static void refreshBodyFunction(HealthCapability health, LivingEntity entity) {
+        bodyFunctionAPI.refresh(health, entity);
+    }
 }
