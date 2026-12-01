@@ -102,6 +102,7 @@ public class HealthCapability implements Serializable {
     private final List<InjuryRecord> directInjury = new LinkedList<>();
     @Getter
     private final List<InjuryRecord> lastDeathDirectInjury = new LinkedList<>();
+    private int updateFrame = Utils.randomSource.nextInt() % PlatformService.CONFIG.UPDATE_RATE();
 
 
     public HealthCapability() {
@@ -205,10 +206,13 @@ public class HealthCapability implements Serializable {
 
     //*********************状态更新*********************//
     public HealthCapability update(LivingEntity entity) {
+        if (--this.updateFrame > 0)
+            return this;
         this.updateALLEquipments(entity);
         if (!this.isFrozen())
             this.body.update(this, entity);
         this.updateLabels(entity);
+        this.updateFrame = PlatformService.CONFIG.UPDATE_RATE();
         return this;
     }
 
@@ -217,13 +221,13 @@ public class HealthCapability implements Serializable {
             this.oxygenMaskCoolDown = this.getCoolDown(this.oxygenMask);
             this.oxygenMask.getStackInSlot(0).hurtAndBreak(1, entity, (i) -> {});
         } else if (this.oxygenMaskCoolDown > 0) {
-            this.oxygenMaskCoolDown--;
+            this.oxygenMaskCoolDown = Math.max(0, this.oxygenMaskCoolDown - PlatformService.CONFIG.UPDATE_RATE());
         }
         if (updateEquipment(entity, this.autoPulse, this.autoPulseCoolDown)) {
             this.autoPulseCoolDown = this.getCoolDown(this.autoPulse);
             this.autoPulse.getStackInSlot(0).hurtAndBreak(1, entity, (i) -> {});
         } else if (this.autoPulseCoolDown > 0) {
-            this.autoPulseCoolDown--;
+            this.autoPulseCoolDown = Math.max(0, this.autoPulseCoolDown - PlatformService.CONFIG.UPDATE_RATE());
         }
     }
 
@@ -250,10 +254,10 @@ public class HealthCapability implements Serializable {
             if (player.getOffhandItem().is(ModItems.WALKING_STICK.get()))
                 this.slowDown = Math.max(0, this.slowDown - 3);
         }
-        this.livingTick = Math.min(Integer.MAX_VALUE, this.livingTick + 1);
+        this.livingTick = Math.min(Integer.MAX_VALUE, this.livingTick + PlatformService.CONFIG.UPDATE_RATE());
         this.nearBedTick = Math.max(0 ,this.nearBedTick);
         this.outerHealing = Math.max(0, this.outerHealing - this.outerHealingDelta);
-        this.outerHealingDelta = this.outerHealing <= 0 ? 0 : this.outerHealingDelta + 1.0f / PlatformService.CONFIG.HEALTH_SHIELD_REDU() / 20;
+        this.outerHealingDelta = this.outerHealing <= 0 ? 0 : this.outerHealingDelta + 1.0f / PlatformService.CONFIG.HEALTH_SHIELD_REDU() / 20 * PlatformService.CONFIG.UPDATE_RATE();
         this.armorData.update(entity);
         //同步属性
         var newArmBreak = (AbstractExtremities.available(this, LEFT_ARM) ? 0 : 1) + (AbstractExtremities.available(this, RIGHT_ARM) ? 0 : 1);
