@@ -37,11 +37,14 @@ public class ModTags {
     public static final TagKey<Item> KIDNEY = ItemTags.create(ResourceHelper.ResourceLocation("c", "kidney"));
     public static final TagKey<Item> LIVER = ItemTags.create(ResourceHelper.ResourceLocation("c", "liver"));
     public static final TagKey<Item> LUNGS = ItemTags.create(ResourceHelper.ResourceLocation("c", "lungs"));
+    public static final TagKey<Item> STOMACH = ItemTags.create(ResourceHelper.ResourceLocation("c", "stomach"));
+
     public static final TagKey<Item> MUSCLE = ItemTags.create(ResourceHelper.ResourceLocation("c", "muscle"));
     public static final TagKey<Item> NEURO = ItemTags.create(ResourceHelper.ResourceLocation("c", "neuro"));
     public static final TagKey<Item> SKIN = ItemTags.create(ResourceHelper.ResourceLocation("c", "skin"));
-    public static final TagKey<Item> STOMACH = ItemTags.create(ResourceHelper.ResourceLocation("c", "stomach"));
     public static final TagKey<Item> SPINAL_CORD = ItemTags.create(ResourceHelper.ResourceLocation("c", "spinal_cord"));
+    public static final TagKey<Item> LIMB = ItemTags.create(ResourceHelper.ResourceLocation("c", "limb"));
+    public static final TagKey<Item> BONE = ItemTags.create(ResourceHelper.ResourceLocation("c", "bone"));
 
     private static final Set<TagKey<Item>> shearSet = new HashSet<>();
     private static final Set<TagKey<Item>> healthScreenAvaItem = new HashSet<>();

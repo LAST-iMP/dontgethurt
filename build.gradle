@@ -107,6 +107,9 @@ dependencies {
     compileOnly fg.deobf("curse.maven:cloth-config-348521:5729105")
     runtimeOnly fg.deobf("curse.maven:cloth-config-348521:5729105")
 
+    compileOnly fg.deobf("curse.maven:cyberware-reforged-1401640:8531886")
+    runtimeOnly fg.deobf("curse.maven:cyberware-reforged-1401640:8531886")
+
     runtimeOnly fg.deobf("curse.maven:touhou-little-maid-spell-1290017:7534684")
 
     // MixinExtras
