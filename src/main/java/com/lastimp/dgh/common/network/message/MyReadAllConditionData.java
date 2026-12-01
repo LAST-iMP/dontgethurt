@@ -1,7 +1,6 @@
 
 package com.lastimp.dgh.common.network.message;
 
-import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.enums.OperationType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -41,12 +40,6 @@ public class MyReadAllConditionData {
 
     public static MyReadAllConditionData getInstance(UUID uuid, int entityID, CompoundTag tag, OperationType operation) {
         return new MyReadAllConditionData(uuid, entityID, tag, operation);
-    }
-
-    public static HealthCapability getHealthFromInstance(CompoundTag tag) {
-        HealthCapability health = new HealthCapability();
-        health.deserialize(tag);
-        return health;
     }
 
     public long id_least() {

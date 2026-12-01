@@ -32,10 +32,12 @@ public class ConditionAccessor {
         conditionInit();
         handlerInit();
 
-        phase = Phase.FROZEN;
-
         Sutures.addCoverOnHeal(SAWED_BONES);
         Scalpel.addDiscoverOnHeal(SAWED_BONES);
+    }
+
+    public static void frozen() {
+        phase = Phase.FROZEN;
     }
 
     private static void conditionInit() {

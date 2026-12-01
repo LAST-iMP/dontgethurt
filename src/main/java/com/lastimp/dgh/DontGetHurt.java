@@ -1,6 +1,7 @@
 
 package com.lastimp.dgh;
 
+import com.lastimp.dgh.api.impl.BodyFunctionAPI;
 import com.lastimp.dgh.common.PlatformService;
 import com.lastimp.dgh.common.capability.bodyPart.ConditionAccessor;
 import com.lastimp.dgh.common.config.ModConfigs;
@@ -17,6 +18,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 @Mod(Utils.MODID)
@@ -50,6 +52,7 @@ public class DontGetHurt {
         RegistryHandlerNF.VILLAGER_PROFESSION.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(this::loadComplete);
 
         MinecraftForge.EVENT_BUS.register(this);
     }
@@ -69,5 +72,10 @@ public class DontGetHurt {
         ModNetwork.registerMessage();
         event.enqueueWork(ModConfigs::loadExternalList);
         event.enqueueWork(ConditionAccessor::init);
+    }
+
+    private void loadComplete(final FMLLoadCompleteEvent event) {
+        event.enqueueWork(ConditionAccessor::frozen);
+        event.enqueueWork(BodyFunctionAPI::frozen);
     }
 }

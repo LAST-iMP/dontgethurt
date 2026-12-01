@@ -33,7 +33,7 @@ public class ServerPayloadHandler {
 
             HealthCapability.getAndApply(target, health -> PlatformService.NETWORK.sendToPlayer(
                     context.getSender(),
-                    MyReadAllConditionData.getInstance(uuid, target.getId(), health.serialize(), OperationType.valueOf(data.oper()))
+                    MyReadAllConditionData.getInstance(uuid, target.getId(), health.healthDisplaySerialize(), OperationType.valueOf(data.oper()))
             ));
         });
         context.setPacketHandled(true);
