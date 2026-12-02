@@ -77,7 +77,8 @@ public class PlayerEventHandler {
         var key = persistedTag.contains(WINNING) ? WINNING : HealthCapability.HEALTH_RECORD;
         HealthCapability.getAndApply(player, newHealth -> {
             if (persistedTag.contains(key)) {
-                newHealth.deserialize(persistedTag.getCompound(key));
+                if ( key.equals(WINNING)) newHealth.deserialize(persistedTag.getCompound(key));
+                else newHealth.respawnDeserializeNBT(persistedTag.getCompound(key));
                 persistedTag.remove(key);
             }
         });
