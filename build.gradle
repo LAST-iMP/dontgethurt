@@ -101,8 +101,8 @@ dependencies {
     compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
 
-    compileOnly "curse.maven:tacz-1-21-1-1353462:7295633"
-    localRuntime "curse.maven:tacz-1-21-1-1353462:7295633"
+    compileOnly "curse.maven:timeless-and-classics-zero-1028108:9623169"
+    localRuntime "curse.maven:timeless-and-classics-zero-1028108:9623169"
 
     compileOnly "curse.maven:touhou-little-maid-355044:7307724-sources-7307734"
     localRuntime "curse.maven:touhou-little-maid-355044:7307724-sources-7307734"

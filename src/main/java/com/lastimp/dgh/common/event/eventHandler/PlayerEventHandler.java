@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 
 public class PlayerEventHandler {
+    private static final String WINNING = HealthCapability.HEALTH_RECORD + "_win";
     public static void logIn(Player player) {
         if (player.level().isClientSide()) return;
         var data = player.getPersistentData();
@@ -52,10 +53,11 @@ public class PlayerEventHandler {
         if (player.level().isClientSide()) return;
         var data = player.getPersistentData();
         var persistedTag = data.getCompound(Player.PERSISTED_NBT_TAG);
-        var key = persistedTag.contains(HealthCapability.HEALTH_RECORD + "_win") ? HealthCapability.HEALTH_RECORD + "_win" : HealthCapability.HEALTH_RECORD;
+        var key = persistedTag.contains(WINNING) ? WINNING : HealthCapability.HEALTH_RECORD;
         HealthCapability.getAndApply(player, newHealth -> {
             if (persistedTag.contains(key)) {
-                newHealth.deserialize(player.registryAccess(), persistedTag.getCompound(key));
+                if (key.equals(WINNING))newHealth.deserialize(player.registryAccess(), persistedTag.getCompound(key));
+                else newHealth.respawnDeserializeNBT(player.registryAccess(), persistedTag.getCompound(key));
                 persistedTag.remove(key);
             }
         });

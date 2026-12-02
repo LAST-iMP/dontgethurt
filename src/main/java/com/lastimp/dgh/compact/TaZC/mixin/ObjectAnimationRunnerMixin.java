@@ -21,8 +21,34 @@ public class ObjectAnimationRunnerMixin {
 
     @ModifyExpressionValue(
             method = {"update", "updateSoundOnly"},
-            at = @At(value = "INVOKE", target = "Ljava/lang/System;nanoTime()J"))
-    private long timeScaler(long original) {
+            at = @At(value = "INVOKE", target = "Ljava/lang/System;nanoTime()J"),
+            require = 0
+    )
+    private long timeScaler1(long original) {
+        var player = Minecraft.getInstance().player;
+        HealthCapability.getAndApply(player, (health) -> {
+            var reloadState = IGunOperator.fromLivingEntity(player).getSynReloadState();
+            boolean check = reloadState.getStateType() != ReloadState.StateType.NOT_RELOADING;
+            check |= IGunOperator.fromLivingEntity(player).getSynIsBolting();
+
+            var scale = check ? 1.0 - 0.4 * health.getArmBreak() : 1;
+            if (scale >= 1) return;
+
+            var deltaUnscaled = original - lastUpdateNs;
+            lastUpdateNs += (long) (deltaUnscaled - (deltaUnscaled * scale));
+        });
+        return original;
+    }
+
+    @ModifyExpressionValue(
+            method = "elapsedSinceLastUpdate()J",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/tacz/guns/util/time/GunTime;nowNanos()J"
+            ),
+            require = 0
+    )
+    private long timeScaler2(long original) {
         var player = Minecraft.getInstance().player;
         HealthCapability.getAndApply(player, (health) -> {
             var reloadState = IGunOperator.fromLivingEntity(player).getSynReloadState();
