@@ -45,9 +45,6 @@ public class SurgeryBones extends AbstractPartlyHealItem {
         return HealthCapability.getAndApply(entity, (h) -> {
             var body = h.getComponent(component);
             if (!body.abnormal(SAWED_BONES)) return false;
-            if (body instanceof AbstractExtremities extremities) {
-                if (extremities.abnormal(TRAUMATIC_AMPUTATION) || extremities.abnormal(SURGICAL_AMPUTATION)) return false;
-            }
 
             int boneNumMax = (component == BodyComponents.TORSO) ? 8 : 2;
             if (this.boneType == null)

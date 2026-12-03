@@ -12,11 +12,6 @@ public class HumanLeg extends AbstractLimbs {
     }
 
     @Override
-    protected void addLimb(@NotNull HealthCapability health, @NotNull AbstractVisibleBody body) {
-
-    }
-
-    @Override
     protected void initComponents() {
         applicableComponents.add(BodyComponents.LEFT_LEG);
         applicableComponents.add(BodyComponents.RIGHT_LEG);

@@ -62,8 +62,7 @@ public final class ReforgedOrganAdapter implements OrganCompatAdapter {
             case EYES, BRAIN -> component == HEAD;
             case ARMS, HANDS -> component == LEFT_ARM || component == RIGHT_ARM;
             case LEGS, BOOTS -> component == LEFT_LEG || component == RIGHT_LEG;
-            case HEART, LUNGS, STOMACH -> component == TORSO;
-            case SKIN, MUSCLE, BONES -> component == LEFT_ARM || component == RIGHT_ARM || component == LEFT_LEG || component == RIGHT_LEG || component == TORSO;
+            case HEART, LUNGS, STOMACH, SKIN, MUSCLE, BONES -> component == TORSO;
             default -> false;
         };
     }
@@ -82,6 +81,17 @@ public final class ReforgedOrganAdapter implements OrganCompatAdapter {
 
     @Override
     public PreparedSurgery prepare(ServerPlayer player, List<OrganSurgeryPlan.Change> changes) {
+        return prepare(player, changes, false);
+    }
+
+    @Override
+    public PreparedSurgery prepareDetach(ServerPlayer player, List<OrganSurgeryPlan.Change> changes) {
+        if (changes.stream().anyMatch(change -> !change.incoming().isEmpty()))
+            throw new IllegalArgumentException("截肢事务只能移除器官");
+        return prepare(player, changes, true);
+    }
+
+    private PreparedSurgery prepare(ServerPlayer player, List<OrganSurgeryPlan.Change> changes, boolean detaching) {
         var data = data(player);
         if (data == null || !data.isInitialized())
             throw new IllegalStateException("Reforged 身体数据尚未初始化");
@@ -98,7 +108,7 @@ public final class ReforgedOrganAdapter implements OrganCompatAdapter {
                 throw new IllegalStateException("Reforged 器官已改变");
             after.set(change.address().index(), change.incoming().copy());
         }
-        validateFinalBody(after);
+        if (!detaching) validateFinalBody(after);
         return new PreparedSurgery() {
             @Override
             public void apply() {

@@ -227,6 +227,14 @@ public class ModLanguageProvider extends LanguageProvider {
         this.add("tooltip.dgh.open_tough", "%s 外伤格挡恢复");
         this.add("tooltip.dgh.internal_tough", "%s 内伤格挡恢复");
         this.add("tooltip.dgh.burn_tough", "%s 烧伤格挡恢复");
+        // 肢体物品内实际保存的器官提示。
+        this.add("tooltip.dgh.limb.stored", "储存的器官：");
+        this.add("tooltip.dgh.limb.unpacked", "未储存器官数据");
+        this.add("tooltip.dgh.limb.empty", "  · 无");
+        this.add("tooltip.dgh.limb.unavailable", "暂时无法读取器官数据");
+        this.add("tooltip.dgh.limb.version", "不支持的肢体数据版本：%s");
+        this.add("tooltip.dgh.limb.unknown", "无法识别的器官：%s");
+        this.add("tooltip.dgh.limb.more", "还有 %s 个条目未显示");
     }
 
     private void addPotion(IEntry<Potion, Potion> potion, String translation) {

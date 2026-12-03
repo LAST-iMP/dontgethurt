@@ -8,6 +8,8 @@ import com.lastimp.dgh.common.container.DynamicValidItemHandler;
 import com.lastimp.dgh.common.utils.Serializable;
 import com.lastimp.dgh.common.utils.Utils;
 import com.lastimp.dgh.common.capability.HealthCapability;
+import lombok.Getter;
+import lombok.Setter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -36,6 +38,9 @@ public abstract class AbstractBody implements Serializable {
     private int organ1Level = 0;
     private int organ2Level = 0;
     private int organ3Level = 0;
+    @Getter
+    @Setter
+    private CompoundTag managedOrganData = new CompoundTag();
 
     public AbstractBody() {
         for (var condition : this.getBodyConditions()) {
@@ -237,6 +242,7 @@ public abstract class AbstractBody implements Serializable {
     public CompoundTag deathSerializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         tag.put("organ", this.organ.serialize(provider));
+        tag.put("DghManagedOrgans", this.managedOrganData.copy());
         return tag;
     }
 
@@ -247,6 +253,7 @@ public abstract class AbstractBody implements Serializable {
     @Override
     public CompoundTag serialize(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
+        tag.put("DghManagedOrgans", this.managedOrganData.copy());
         for (Map.Entry<ResourceLocation, ConditionState> e : state.entrySet()) {
             var key = e.getKey();
             var state = e.getValue();
@@ -261,6 +268,7 @@ public abstract class AbstractBody implements Serializable {
     }
 
     public void respawnDeserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        this.managedOrganData = nbt.getCompound("DghManagedOrgans").copy();
         this.organ.deserialize(provider, nbt.getCompound("organ"));
     }
 
@@ -269,6 +277,7 @@ public abstract class AbstractBody implements Serializable {
 
     @Override
     public void deserialize(HolderLookup.Provider provider, CompoundTag nbt) {
+        this.managedOrganData = nbt.getCompound("DghManagedOrgans").copy();
         for (var key : this.getBodyConditions()) {
             if (nbt.contains(key.toString())) {
                 state.get(key).deserialize(provider, nbt.getCompound(key.toString()));
@@ -280,6 +289,27 @@ public abstract class AbstractBody implements Serializable {
         this.organ1Level = nbt.getInt("organ1Level");
         this.organ2Level = nbt.getInt("organ2Level");
         this.organ3Level = nbt.getInt("organ3Level");
+    }
+
+    public CompoundTag saveLimbContents(LivingEntity entity) {
+        var tag = new CompoundTag();
+        tag.put("Organ", this.organ.serialize(entity.registryAccess()));
+        tag.putInt("Level1", this.organ1Level);
+        tag.putInt("Level2", this.organ2Level);
+        tag.putInt("Level3", this.organ3Level);
+        return tag;
+    }
+
+    public void restoreLimbContents(LivingEntity entity, CompoundTag tag) {
+        this.organ.deserialize(entity.registryAccess(), tag.getCompound("Organ"));
+        this.organ1Level = tag.getInt("Level1");
+        this.organ2Level = tag.getInt("Level2");
+        this.organ3Level = tag.getInt("Level3");
+    }
+
+    public void clearLimbContents() {
+        for (int i = 0; i < this.organ.getSlots(); i++) this.organ.setStackInSlot(i, ItemStack.EMPTY);
+        this.organ1Level = this.organ2Level = this.organ3Level = 0;
     }
 
     protected int organ1BaseLevel() {

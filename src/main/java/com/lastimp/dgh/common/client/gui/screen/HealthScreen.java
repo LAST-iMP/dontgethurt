@@ -294,6 +294,19 @@ public class HealthScreen<T extends HealthMenu> extends AbstractContainerScreen<
                         renderDisableSlot(guiGraphics, this.leftPos + 103 + col * 18, this.topPos + 85 + row * 18);
                 }
             }
+        } else if (this.onOrgan && this.menu.getCompatPage() > 0) {
+            int avaSlotNum = this.getMenu().getPageActiveSlots();
+            for (int row = 0; row < 2; ++row) {
+                for (int col = 0; col < 6; ++col) {
+                    int index = row * 6 + col + 1;
+                    if (index > avaSlotNum)
+                        renderDisableSlot(guiGraphics, this.leftPos + 103 + col * 18, this.topPos + 11 + row * 18);
+                    if (index + 12 > avaSlotNum)
+                        renderDisableSlot(guiGraphics, this.leftPos + 103 + col * 18, this.topPos + 48 + row * 18);
+                    if (index + 24 > avaSlotNum)
+                        renderDisableSlot(guiGraphics, this.leftPos + 103 + col * 18, this.topPos + 85 + row * 18);
+                }
+            }
         }
     }
 

@@ -12,11 +12,6 @@ public class HumanHand extends AbstractLimbs {
     }
 
     @Override
-    protected void addLimb(@NotNull HealthCapability health, @NotNull AbstractVisibleBody body) {
-
-    }
-
-    @Override
     protected void initComponents() {
         applicableComponents.add(BodyComponents.LEFT_ARM);
         applicableComponents.add(BodyComponents.RIGHT_ARM);

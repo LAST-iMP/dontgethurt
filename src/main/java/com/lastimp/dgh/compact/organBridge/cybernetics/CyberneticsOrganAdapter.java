@@ -17,6 +17,7 @@ import com.perigrine3.createcybernetics.event.custom.CyberwareSurgeryEvent;
 import com.perigrine3.createcybernetics.item.cyberware.brain.CerebralProcessingUnitItem;
 import com.perigrine3.createcybernetics.item.cyberware.organs.OregrinderItem;
 import com.perigrine3.createcybernetics.util.ModTags;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -96,6 +97,17 @@ public final class CyberneticsOrganAdapter implements OrganCompatAdapter {
 
     @Override
     public PreparedSurgery prepare(ServerPlayer player, List<OrganSurgeryPlan.Change> changes) {
+        return prepare(player, changes, false);
+    }
+
+    @Override
+    public PreparedSurgery prepareDetach(ServerPlayer player, List<OrganSurgeryPlan.Change> changes) {
+        if (changes.stream().anyMatch(change -> !change.incoming().isEmpty()))
+            throw new IllegalArgumentException("截肢事务只能移除器官");
+        return prepare(player, changes, true);
+    }
+
+    private PreparedSurgery prepare(ServerPlayer player, List<OrganSurgeryPlan.Change> changes, boolean detaching) {
         PlayerCyberwareData data = player.getData(ModAttachments.CYBERWARE);
         Map<OrganBridge.Address, ItemStack> after = new LinkedHashMap<>();
         read(player).orElseThrow(() -> new IllegalStateException("Cybernetics 数据尚未准备好"))
@@ -111,7 +123,7 @@ public final class CyberneticsOrganAdapter implements OrganCompatAdapter {
             enabled.put(change.address(), data.isEnabled(group, change.address().index()));
             after.put(change.address(), change.incoming().copy());
         }
-        validateFinalBody(after);
+        if (!detaching) validateFinalBody(after);
         return new PreparedSurgery() {
             @Override
             public void apply() {
@@ -124,8 +136,18 @@ public final class CyberneticsOrganAdapter implements OrganCompatAdapter {
                         var item = (ICyberwareItem) change.incoming().getItem();
                         var installed = new InstalledCyberware(change.incoming().copy(), group,
                                 address.index(), item.getHumanityCost());
+                        if (!change.nativeState().isEmpty()) {
+                            var saved = change.nativeState().copy();
+                            saved.putString("Slot", group.name());
+                            saved.putInt("Index", address.index());
+                            saved.putInt("Humanity", item.getHumanityCost());
+                            saved.put("Item", com.lastimp.dgh.common.utils.ItemStackHelper.save(change.incoming(), player.registryAccess()));
+                            installed = InstalledCyberware.load(saved, player.registryAccess());
+                        }
                         installed.setPowered(true);
                         data.set(group, address.index(), installed);
+                        if (change.nativeState().contains("DghEnabled"))
+                            data.setEnabled(group, address.index(), change.nativeState().getBoolean("DghEnabled"));
                     }
                 }
             }
@@ -216,5 +238,23 @@ public final class CyberneticsOrganAdapter implements OrganCompatAdapter {
             // 第三方监听器异常不能令已完成的手术再次发放器官，也不能跳过后续同步。
             Utils.LOGGER.error("Cybernetics surgery callback failed after commit", failure);
         }
+    }
+    @Override
+    public CompoundTag saveInstalled(ServerPlayer player, OrganBridge.Address address) {
+        var data = player.getData(ModAttachments.CYBERWARE);
+        var installed = data.get(group(address), address.index());
+        if (installed == null) throw new IllegalStateException("植入物已不存在");
+        var tag = installed.save(player.registryAccess());
+        tag.putBoolean("DghEnabled", data.isEnabled(group(address), address.index()));
+        return tag;
+    }
+
+    @Override
+    public String limbGroup(String previousGroup, BodyComponents component) {
+        if (previousGroup.equals("LARM") || previousGroup.equals("RARM"))
+            return component == LEFT_ARM ? "LARM" : "RARM";
+        if (previousGroup.equals("LLEG") || previousGroup.equals("RLEG"))
+            return component == LEFT_LEG ? "LLEG" : "RLEG";
+        return previousGroup;
     }
 }

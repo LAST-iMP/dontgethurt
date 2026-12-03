@@ -76,7 +76,7 @@ public class HealingHandler {
         if (healingItem instanceof AbstractDirectHealItems item) {
             success = item.heal(source, target);
         } else if (healingItem instanceof AbstractPartlyHealItem item) {
-            success = item.heal(source, target, component);
+            success = item.heal(source, target, component, itemStack);
         }
 
         if (success) {

@@ -4,16 +4,14 @@ import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.enums.BodyComponents;
 import com.lastimp.dgh.common.menu.HealthMenu;
 import com.lastimp.dgh.common.utils.Utils;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static com.lastimp.dgh.common.capability.bodyPart.base.BodyCondition.RETRACTED_SKIN;
 
@@ -22,6 +20,7 @@ public final class OrganSurgeryPlan {
     private final Level startingLevel;
     private final List<Change> changes = new ArrayList<>();
     private boolean closed;
+    private final Map<BodyComponents, ItemStack> pendingLimbs = new LinkedHashMap<>();
 
     public OrganSurgeryPlan(Player owner) {
         this.owner = owner;
@@ -41,13 +40,19 @@ public final class OrganSurgeryPlan {
 
     public boolean canContinue(ServerPlayer player) {
         if (!active(player) || !HealthCapability.canApplyHealing(player)) return false;
-        if (this.changes.isEmpty()) return true;
+        if (this.changes.isEmpty() && this.pendingLimbs.isEmpty()) return true;
         return HealthCapability.getAndApply(player, health -> health.safeSurgery()
+                && this.pendingLimbs.keySet().stream().allMatch(component -> health.getComponent(component).abnormal(RETRACTED_SKIN))
                 && this.changes.stream().allMatch(change -> health.getComponent(change.component()).abnormal(RETRACTED_SKIN)), false);
     }
 
-    public record Change(BodyComponents component, OrganBridge.Address address, ItemStack expected, ItemStack incoming) {
+    public record Change(BodyComponents component, OrganBridge.Address address, ItemStack expected, ItemStack incoming, CompoundTag nativeState) {
+        public Change(BodyComponents component, OrganBridge.Address address, ItemStack expected, ItemStack incoming) {
+            this(component, address, expected, incoming, new CompoundTag());
+        }
+
         public Change {
+            nativeState = nativeState.copy();
             expected = expected.copy();
             incoming = incoming.copy();
         }
@@ -75,20 +80,53 @@ public final class OrganSurgeryPlan {
         plan.changes.addAll(changes);
     }
 
+    /** HealingHandler 成功后消耗原栈一个，本菜单持有其对应的实际输入副本。 */
+    public static boolean stageLimb(ServerPlayer player, BodyComponents component, ItemStack stack) {
+        requireOpen(player, component);
+        var plan = current(player);
+        if (plan.pendingLimbs.containsKey(component) || plan.changes.stream().anyMatch(change -> change.component() == component))
+            throw new IllegalStateException("该部位已有未提交计划");
+        plan.pendingLimbs.put(component, stack.copyWithCount(1));
+        player.sendSystemMessage(Component.literal("肢体等待缝合"));
+        return true;
+    }
+
+    /** 截肢只取消该部位尚未执行的输入，保留健康界面会话供同次手术继续接肢。 */
+    public static void cancelPartForDetach(ServerPlayer player, BodyComponents component) {
+        var plan = current(player);
+        if (plan == null) return;
+
+        var returning = plan.changes.stream().filter(change -> change.component() == component).toList();
+        plan.changes.removeAll(returning);
+
+        var limb = plan.pendingLimbs.remove(component);
+        returning.forEach(change -> Utils.drop(LimbData.clean(change.incoming()), player));
+        if (limb != null)
+            Utils.drop(limb, player);
+    }
+
     public static void stage(ServerPlayer player, BodyComponents component, OrganBridge.Address address, ItemStack expected, ItemStack carried) {
         requireOpen(player, component);
+        if (current(player).pendingLimbs.containsKey(component)) throw new IllegalStateException("该部位正在接回肢体");
+
         var adapter = OrganBridge.adapter(address.source());
-        if (!adapter.belongsTo(address, component))
+        if (!ManagedOrgans.belongsTo(player, OrganBridge.find(player, address).orElseThrow(), component))
             throw new IllegalArgumentException("安装位置不属于当前身体部位");
+
         List<Change> changes = new ArrayList<>(read(player));
         if (changes.stream().anyMatch(change -> change.address().equals(address)))
             throw new IllegalStateException("此位置已有计划；右键取消后可重新安排");
+
         var actual = OrganBridge.find(player, address).orElseThrow(() -> new IllegalStateException("安装位置不存在"));
         if (!ItemStack.matches(actual.stack(), expected))
             throw new IllegalStateException("器官已被其他操作改变，请等待刷新");
+
         ItemStack incoming = carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1);
         adapter.validateChange(address, incoming);
+
         if (actual.stack().isEmpty() && incoming.isEmpty()) return;
+        if (!incoming.isEmpty()) incoming = LimbData.mark(incoming, UUID.randomUUID());
+
         changes.add(new Change(component, address, actual.stack(), incoming));
         save(player, changes);
         // 先记录菜单托管，再从光标移走输入；之后不再调用上游方法。
@@ -103,7 +141,7 @@ public final class OrganSurgeryPlan {
         if (found.isEmpty()) return;
         changes.remove(found.get());
         save(player, changes);
-        Utils.drop(found.get().incoming(), player);
+        Utils.drop(LimbData.clean(found.get().incoming()), player);
     }
 
     /** 只改变显示副本，真实器官及其生理效果在缝合之前保持原状。 */
@@ -122,6 +160,20 @@ public final class OrganSurgeryPlan {
      * 所有来源先检查，再统一写入；尚未发放拆出物、调用回调时允许回滚身体数据。
      */
     public static boolean closeIncision(ServerPlayer patient, BodyComponents component) {
+        var plan = current(patient);
+        if (plan != null && plan.pendingLimbs.containsKey(component)) {
+            ItemStack limb = plan.pendingLimbs.remove(component);
+            try {
+                requireOpen(patient, component);
+                LimbTransfer.install(patient, component, limb);
+                return true;
+            } catch (RuntimeException failure) {
+                Utils.drop(limb, patient);
+                patient.sendSystemMessage(Component.literal("接肢未完成，已返还肢体：" + failure.getMessage()));
+                Utils.LOGGER.error("DGH limb installation failed", failure);
+                return false;
+            }
+        }
         List<Change> changes = read(patient);
         List<Change> current = changes.stream().filter(change -> change.component() == component).toList();
         if (current.isEmpty()) return true;
@@ -131,8 +183,7 @@ public final class OrganSurgeryPlan {
             requireOpen(patient, component);
             Map<String, List<Change>> groups = new LinkedHashMap<>();
             for (var change : current) {
-                var adapter = OrganBridge.adapter(change.address().source());
-                if (!adapter.belongsTo(change.address(), component))
+                if (!ManagedOrgans.belongsTo(patient, OrganBridge.find(patient, change.address()).orElseThrow(), component))
                     throw new IllegalStateException("计划中的身体位置不匹配");
                 var actual = OrganBridge.find(patient, change.address()).orElseThrow();
                 if (!ItemStack.matches(actual.stack(), change.expected()))
@@ -166,16 +217,16 @@ public final class OrganSurgeryPlan {
                 remaining.removeAll(current);
                 save(patient, remaining);
                 for (var change : current) {
-                    Utils.drop(change.incoming(), patient);
+                    Utils.drop(LimbData.clean(change.incoming()), patient);
                 }
             }
             Utils.LOGGER.error("DGH compatible organ surgery failed, rollback={}", restored, failure);
-            patient.sendSystemMessage(Component.literal(restored ? "手术失败，已返还该部位的安装物"
-                    : "手术状态异常，请联系管理员检查日志"));
+            patient.sendSystemMessage(Component.literal(restored ? "手术失败，已返还该部位的安装物" : "手术状态异常，请联系管理员检查日志"));
             return false;
         }
+        ManagedOrgans.committed(patient, current);
         for (var change : current) {
-            Utils.drop(change.expected(), patient);
+            Utils.drop(LimbData.clean(change.expected()), patient);
         }
         for (var operation : prepared) {
             try {
@@ -203,7 +254,11 @@ public final class OrganSurgeryPlan {
     public void abort(ServerPlayer player) {
         if (this.owner != player || this.closed) return;
         this.closed = true;
-        this.changes.forEach(change -> Utils.drop(change.incoming(), player));
+        var returning = this.changes.stream().map(change -> LimbData.clean(change.incoming())).toList();
+        var limbs = new ArrayList<>(this.pendingLimbs.values());
         this.changes.clear();
+        this.pendingLimbs.clear();
+        returning.forEach(stack -> Utils.drop(stack, player));
+        limbs.forEach(stack -> Utils.drop(stack, player));
     }
 }
