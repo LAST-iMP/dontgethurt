@@ -1,10 +1,7 @@
 
 package com.lastimp.dgh.forge.network;
 
-import com.lastimp.dgh.common.network.message.MyHealingItemUseData;
-import com.lastimp.dgh.common.network.message.MyKeyPressedData;
-import com.lastimp.dgh.common.network.message.MyReadAllConditionData;
-import com.lastimp.dgh.common.network.message.MyServerConfigSynData;
+import com.lastimp.dgh.common.network.message.*;
 import com.lastimp.dgh.common.utils.ResourceHelper;
 import com.lastimp.dgh.forge.network.handler.ClientPayloadHandler;
 import com.lastimp.dgh.forge.network.handler.ServerPayloadHandler;
@@ -77,6 +74,14 @@ public class ModNetwork {
                 MyHealingItemUseData::new,
                 ServerPayloadHandler::handleHealingItemUsageData,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        );
+        CLIENT_INSTANCE.registerMessage(
+                nextID(),
+                OrganPageData.class,
+                OrganPageData::toBytes,
+                OrganPageData::read,
+                ClientPayloadHandler::handleOrganPage,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
     }
 }

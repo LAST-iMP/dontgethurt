@@ -63,13 +63,14 @@ public class ServerPayloadHandler {
                     break;
                 case HEALTH_SCREEN_COMPONENT_SELECTION:
                     if (player.containerMenu instanceof HealthMenu healthMenu) {
-                        HealthCapability.getAndApply(player, h -> {
-                            var component = BodyComponents.HEAD;
-                            if (data.index() != 0) {
-                                component = BodyComponents.values()[Math.abs(data.index()) - 1];
-                            }
-                            healthMenu.setOrganActive(data.index() > 0, (AbstractVisibleBody) h.getComponent(component));
-                        });
+                        healthMenu.selectOrganComponent(player, data.index());
+//                        HealthCapability.getAndApply(player, h -> {
+//                            var component = BodyComponents.HEAD;
+//                            if (data.index() != 0) {
+//                                component = BodyComponents.values()[Math.abs(data.index()) - 1];
+//                            }
+//                            healthMenu.setOrganActive(data.index() > 0, (AbstractVisibleBody) h.getComponent(component));
+//                        });
                     }
                     break;
             }

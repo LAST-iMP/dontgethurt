@@ -12,6 +12,7 @@ import com.lastimp.dgh.common.event.eventHandler.PlayerEventHandler;
 import com.lastimp.dgh.common.event.eventHandler.VillagerEventHandler;
 import com.lastimp.dgh.common.item.bases.AbstractSmallBag;
 import com.lastimp.dgh.common.utils.Utils;
+import com.lastimp.dgh.compact.organBridge.OrganSurgeryPlan;
 import com.lastimp.dgh.forge.capability.provider.BagItemInventoryProvider;
 import com.lastimp.dgh.forge.capability.provider.HealthProvider;
 import com.lastimp.dgh.forge.container.BackpackInventoryNF;
@@ -25,10 +26,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.event.village.VillagerTradesEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -152,5 +155,17 @@ public class GameEventBus {
     public static void onFall(LivingFallEvent event) {
         int safeDistance = AbstractLeg.onFall(event.getEntity());
         event.setDistance(Math.max(0, event.getDistance() - safeDistance));
+    }
+    /** 实体被移出世界时立即中止，包括切换维度、移除玩家等路径。 */
+    @SubscribeEvent
+    public static void abortOrganSurgeryOnLeave(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) OrganSurgeryPlan.abortAndRefund(player);
+    }
+    /** 在正常停服保存玩家数据之前，将输入归还普通库存。 */
+    @SubscribeEvent
+    public static void abortOrganSurgeryOnStop(ServerStoppingEvent event) {
+        for (var player : event.getServer().getPlayerList().getPlayers()) {
+            OrganSurgeryPlan.abortAndRefund(player);
+        }
     }
 }

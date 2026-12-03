@@ -66,6 +66,9 @@ public class ClientInputEventHandler {
 
         var slot = GuiOpenWrapper.healthScreen().getSlotUnderMouse();
         if (slot == null) return false;
+        // 外部镜像不是玩家/物品包的真实物品。不能把镜像的局部索引+36
+        // 当成医疗物品使用包发送，否则会误操作同编号的物品包槽。
+        if (GuiOpenWrapper.healthScreen().getMenu().getCompatPage() > 0 && slot.index >= 47) return false;
 
         var itemStack = slot.getItem();
         if (itemStack.isEmpty()) return false;

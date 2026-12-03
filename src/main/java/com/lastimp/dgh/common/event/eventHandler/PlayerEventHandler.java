@@ -4,6 +4,7 @@ import com.lastimp.dgh.common.config.ModConfigs;
 import com.lastimp.dgh.common.item.bases.AbstractHealingItem;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.entry.register.ModItems;
+import com.lastimp.dgh.compact.organBridge.OrganSurgeryPlan;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +38,7 @@ public class PlayerEventHandler {
     public static void logOut(Player player) {
         if (player.level().isClientSide) return;
 
+        OrganSurgeryPlan.abortAndRefund((ServerPlayer) player);
         GameRules rules = player.level().getGameRules();
         if(!player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION)) {
             rules.getRule(GameRules.RULE_NATURAL_REGENERATION).set(true, player.level().getServer());
