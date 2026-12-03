@@ -8,9 +8,11 @@ import com.lastimp.dgh.common.enums.BodyComponents;
 import com.lastimp.dgh.common.item.bases.AbstractPartlyHealItem;
 import com.lastimp.dgh.common.capability.bodyPart.bodies.Head;
 import com.lastimp.dgh.common.capability.HealthCapability;
+import com.lastimp.dgh.compact.organBridge.OrganSurgeryPlan;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -32,6 +34,10 @@ public class Sutures extends AbstractPartlyHealItem {
     protected boolean healOn(@NotNull LivingEntity source, @NotNull LivingEntity entity, BodyComponents component) {
         return HealthCapability.getAndApply(entity, health -> {
             AbstractBody body = health.getComponent(component);
+            // 必须在清除切口状态之前提交；失败时本次治疗整体返回 false。
+            if (entity instanceof ServerPlayer patient && body.abnormal(RETRACTED_SKIN) && !OrganSurgeryPlan.closeIncision(patient, component)) {
+                return false;
+            }
 
             boolean success = false;
             if (body.abnormal(OPEN_WOUND)) {

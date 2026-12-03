@@ -5,6 +5,8 @@ import com.lastimp.dgh.common.capability.healthCore.buffSystem.BuffEventHandler;
 import com.lastimp.dgh.common.capability.healthCore.damageSystem.InjuryEventHandler;
 import com.lastimp.dgh.common.capability.healthCore.dyingSystem.DyingHandler;
 import com.lastimp.dgh.common.capability.healthCore.healingSystem.HealingEventHandler;
+import com.lastimp.dgh.compact.organBridge.OrganSurgeryPlan;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -51,6 +53,8 @@ public class LivingEntityEventHandler {
     }
 
     public static void onLivingDeath(LivingEntity livingEntity) {
+        if (livingEntity instanceof ServerPlayer player)
+            OrganSurgeryPlan.abortAndRefund(player);
         DyingHandler.onLivingDeath(livingEntity);
     }
 }

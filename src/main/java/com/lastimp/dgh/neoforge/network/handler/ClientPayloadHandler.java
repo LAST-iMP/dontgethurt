@@ -4,10 +4,12 @@ package com.lastimp.dgh.neoforge.network.handler;
 import com.lastimp.dgh.api.client.DGH_ClientAPI;
 import com.lastimp.dgh.common.config.ModConfigs;
 import com.lastimp.dgh.common.enums.OperationType;
+import com.lastimp.dgh.common.menu.HealthMenu;
 import com.lastimp.dgh.common.network.message.MyReadAllConditionData;
 import com.lastimp.dgh.common.network.message.MyServerConfigSynData;
 import com.lastimp.dgh.common.client.ClientAccessor;
 import com.lastimp.dgh.common.capability.HealthCapability;
+import com.lastimp.dgh.common.network.message.OrganPageData;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -38,6 +40,15 @@ public class ClientPayloadHandler {
         .exceptionally(e -> {
             context.disconnect(Component.translatable("dgh.networking.failed", e.getMessage()));
             return null;
+        });
+    }
+
+    public static void handleOrganPage(OrganPageData data, net.neoforged.neoforge.network.handling.IPayloadContext context) {
+        context.enqueueWork(() -> {
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            if (player != null && player.containerMenu instanceof HealthMenu menu)
+                menu.applyCompatPage(data);
+
         });
     }
 }

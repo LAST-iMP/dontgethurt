@@ -27,6 +27,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -35,6 +36,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Inventory;
 import oshi.util.tuples.Pair;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -64,6 +66,7 @@ public class HealthScreen<T extends HealthMenu> extends AbstractContainerScreen<
     protected BodyComponents selectedComponent = null;
     protected static HealthCapability healthData = null;
     protected boolean onOrgan = false;
+    private Button organViewSwitch;
 
     public HealthScreen(T menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -79,6 +82,14 @@ public class HealthScreen<T extends HealthMenu> extends AbstractContainerScreen<
         // 清理旧的
         this.clearWidgets();
         componentWidgets.clear();
+        // 器官区域右侧留白：不占用器官格，也不再提供手术确认按钮。
+        this.organViewSwitch = this.addRenderableWidget(Button.builder(Component.literal("›"), button -> {
+            var mc = ClientAccessor.mc();
+            if (mc.gameMode != null)
+                mc.gameMode.handleInventoryButtonClick(this.menu.containerId, HealthMenu.BUTTON_SWITCH_ORGANS);
+        }).bounds(this.leftPos + 214, this.topPos + 55, 10, 20).build());
+        this.organViewSwitch.visible = false;
+
         this.addHealthWidget(31, 6, 34, 32, HEAD, SPRITES_HEAD, SPRITES_HEAD_LIGHT);
         this.addHealthWidget(32,40, 32, 39, TORSO, SPRITES_TORSO, SPRITES_TORSO_LIGHT);
         this.addHealthWidget(20, 41, 12, 46, LEFT_ARM, SPRITES_LEFT_ARM, SPRITES_LEFT_ARM_LIGHT);
@@ -103,10 +114,12 @@ public class HealthScreen<T extends HealthMenu> extends AbstractContainerScreen<
                 Component.literal(idx.toString()),
                 (button) -> {
                     if (healthData != null) {
-                        boolean onOrgan = this.selectedComponent == idx && healthData.getComponent(idx).abnormal(RETRACTED_SKIN) && !this.onOrgan;
-                        onOrgan &= this.getMenu().targetEntity.equals(ClientAccessor.getPlayerOrThrow().getUUID());
-                        this.setOnOrgan(onOrgan);
+                        boolean samePart = this.selectedComponent == idx;
+                        boolean opened = healthData.getComponent(idx).abnormal(RETRACTED_SKIN);
+                        boolean active = opened && (!samePart || !this.onOrgan);
+                        active &= this.menu.targetEntity.equals(ClientAccessor.getPlayerOrThrow().getUUID());
                         this.selectedComponent = idx;
+                        this.setOnOrgan(active);
                     }
                 },
                 idx, resource, resourceLighted
@@ -142,9 +155,22 @@ public class HealthScreen<T extends HealthMenu> extends AbstractContainerScreen<
         if (!ClientAccessor.canRenderGui()) return;
         this.refreshComponent();
         this.refreshCondition();
+        this.organViewSwitch.visible = this.onOrgan && this.menu.canSwitchOrgans();
+        this.organViewSwitch.active = this.organViewSwitch.visible;
+        this.organViewSwitch.setTooltip(Tooltip.create(this.menu.organViewHint()));
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+
+        var compatHint = this.hoveredSlot == null ? List.<Component>of() : this.menu.compatSlotHint(this.hoveredSlot.index);
+        if (!compatHint.isEmpty()) {
+            var tooltip = new ArrayList<Component>();
+            if (this.hoveredSlot.hasItem())
+                tooltip.addAll(this.getTooltipFromContainerItem(this.hoveredSlot.getItem()));
+            tooltip.addAll(compatHint);
+            guiGraphics.renderComponentTooltip(this.font, tooltip, mouseX, mouseY);
+        } else if (!this.renderHint(guiGraphics, mouseX, mouseY)) {
+            this.renderTooltip(guiGraphics, mouseX, mouseY);
+        }
     }
 
     protected void refreshComponent() {
@@ -195,12 +221,26 @@ public class HealthScreen<T extends HealthMenu> extends AbstractContainerScreen<
     }
 
     protected boolean visibilityCheck(AbstractBody body, ResourceLocation key) {
+        if (this.menu.getCompatPage() > 0) return false; // 外部器官页不叠加病症按钮。
         if (this.onOrgan) return false;
         if (!HealthScanner.healthScannerConditions().contains(key)) return false;
         if (!this.menu.isDevice && !HealthScanner.eyesightConditions().contains(key)) return false;
         if (ConditionAccessor.resistConditions().contains(key) && (body.abnormalWithHidden(key) || healthData.armorResist(this.selectedComponent, key) > 0)) return true;
         if (!ConditionAccessor.get(key).abnormal(body.getCondition(key).getDisplayValue())) return false;
         return true;
+    }
+
+    protected boolean renderHint(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        if (this.menu.getCompatPage() > 0 && this.hoveredSlot != null && this.hoveredSlot.index >= 83) {
+            var hints = new ArrayList<Component>();
+            if (this.hoveredSlot.hasItem())
+                hints.addAll(this.getTooltipFromContainerItem(this.hoveredSlot.getItem()));
+            hints.addAll(this.menu.compatSlotHint(this.hoveredSlot.index));
+            if (!hints.isEmpty())
+                guiGraphics.renderComponentTooltip(this.font, hints, mouseX, mouseY);
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -242,7 +282,7 @@ public class HealthScreen<T extends HealthMenu> extends AbstractContainerScreen<
                 guiGraphics.blit(SLOT_DISABLE_MASK, this.leftPos + 233, this.topPos + 21 + row * 18, 0, 0, 18, 18, 18, 18);
             }
         }
-        if (this.onOrgan) {
+        if (this.onOrgan && this.menu.getCompatPage() == 0) {
             for (int row = 0; row < 2; ++row) {
                 for (int col = 0; col < 6; ++col) {
                     int index = row * 6 + col + 1;
@@ -326,7 +366,8 @@ public class HealthScreen<T extends HealthMenu> extends AbstractContainerScreen<
 
     private void setOnOrgan(boolean onOrgan) {
         this.onOrgan = onOrgan;
-        this.menu.setOrganActive(onOrgan, (AbstractVisibleBody) healthData.getComponent(this.selectedComponent));
+        this.menu.setOrganView(onOrgan, this.selectedComponent, this.selectedComponent == null ? null : (AbstractVisibleBody) healthData.getComponent(this.selectedComponent));
+
 
         int componentIndex = this.selectedComponent != null ? onOrgan ? (this.selectedComponent.ordinal() + 1) : -(this.selectedComponent.ordinal() + 1) : 0;
         PlatformService.NETWORK.sendToServer(MyKeyPressedData.getInstance(

@@ -1,12 +1,9 @@
 package com.lastimp.dgh.neoforge.network;
 
+import com.lastimp.dgh.common.network.message.*;
 import com.lastimp.dgh.common.utils.Utils;
 import com.lastimp.dgh.neoforge.network.handler.ClientPayloadHandler;
 import com.lastimp.dgh.neoforge.network.handler.ServerPayloadHandler;
-import com.lastimp.dgh.common.network.message.MyHealingItemUseData;
-import com.lastimp.dgh.common.network.message.MyKeyPressedData;
-import com.lastimp.dgh.common.network.message.MyReadAllConditionData;
-import com.lastimp.dgh.common.network.message.MyServerConfigSynData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -40,6 +37,11 @@ public class ModNetwork {
                 MyServerConfigSynData.TYPE,
                 MyServerConfigSynData.STREAM_CODEC,
                 ClientPayloadHandler::handleServerConfigSYNData
+        );
+        registrar.playToClient(
+                OrganPageData.TYPE,
+                OrganPageData.STREAM_CODEC,
+                ClientPayloadHandler::handleOrganPage
         );
     }
 }
