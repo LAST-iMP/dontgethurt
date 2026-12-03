@@ -10,10 +10,12 @@ import com.lastimp.dgh.common.capability.bodyPart.bodies.Head;
 import com.lastimp.dgh.common.capability.bodyPart.bodies.Torso;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.entry.register.ModItems;
+import com.lastimp.dgh.compact.organBridge.LimbTransfer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import static com.lastimp.dgh.common.capability.bodyPart.base.BodyCondition.*;
 
@@ -93,12 +95,12 @@ public abstract class FollowInjuryHandler {
         if (body.abnormal(TRAUMATIC_AMPUTATION)) return;
 
         if (Utils.randomCheck(damageAmount, threshold, factor, p_min, p_max)) {
+            ItemStack detached = LimbTransfer.detach(entity, body);
             body.injury(TRAUMATIC_AMPUTATION, ConditionAccessor.get(TRAUMATIC_AMPUTATION).maxValue());
             body.injury(ARTERIAL_BLEEDING, ConditionAccessor.get(ARTERIAL_BLEEDING).maxValue());
             body.injury(DISLOCATION, -ConditionAccessor.get(DISLOCATION).maxValue());
             body.injury(FRACTURE, -ConditionAccessor.get(FRACTURE).maxValue());
-            Item limb = body instanceof AbstractArm ? ModItems.HUMAN_HAND.get() : ModItems.HUMAN_LEG.get();
-            Utils.drop(limb, entity, 1);
+            Utils.drop(detached, entity);
             health.addDirectInjury(body.getComponent(), Component.literal("创伤性截肢"), 1);
             health.addDirectInjury(body.getComponent(), Component.literal("动脉出血"),  1);
         }

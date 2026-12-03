@@ -236,6 +236,13 @@
   "tooltip.dgh.burn_tough": "%s 烧伤格挡恢复",
   "tooltip.dgh.internal_resist": "%s 内伤格挡",
   "tooltip.dgh.internal_tough": "%s 内伤格挡恢复",
+  "tooltip.dgh.limb.empty": "  · 无",
+  "tooltip.dgh.limb.more": "还有 %s 个条目未显示",
+  "tooltip.dgh.limb.stored": "储存的器官：",
+  "tooltip.dgh.limb.unavailable": "无法读取器官数据",
+  "tooltip.dgh.limb.unknown": "无法识别的器官：%s",
+  "tooltip.dgh.limb.unpacked": "未储存器官数据",
+  "tooltip.dgh.limb.version": "不支持的肢体数据版本：%s",
   "tooltip.dgh.open_resist": "%s 外伤格挡",
   "tooltip.dgh.open_tough": "%s 外伤格挡恢复"
 }

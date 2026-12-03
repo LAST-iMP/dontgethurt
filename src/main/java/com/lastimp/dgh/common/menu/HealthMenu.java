@@ -13,6 +13,7 @@ import com.lastimp.dgh.common.container.DynamicItemHandler;
 import com.lastimp.dgh.common.container.DynamicSlot;
 import com.lastimp.dgh.common.entry.register.ModMenus;
 import com.lastimp.dgh.compact.organBridge.CompatMirrorSlot;
+import com.lastimp.dgh.compact.organBridge.ManagedOrgans;
 import com.lastimp.dgh.compact.organBridge.OrganBridge;
 import com.lastimp.dgh.compact.organBridge.OrganSurgeryPlan;
 import lombok.Getter;
@@ -195,8 +196,7 @@ public class HealthMenu extends AbstractContainerMenu {
     private void refreshCompatPages(ServerPlayer player) {
         List<List<OrganBridge.Entry>> pages = new ArrayList<>();
         for (var source : OrganBridge.read(player)) {
-            var adapter = OrganBridge.adapter(source.id());
-            var entries = source.entries().stream().filter(entry -> adapter.belongsTo(entry.address(), this.organComponent)).toList();
+            var entries = source.entries().stream().filter(entry -> ManagedOrgans.belongsTo(player, entry, this.organComponent)).toList();
             // 每个来源单独分页，避免一个页面混入两个来源的不同安装布局。
             for (int start = 0; start < entries.size(); start += ORGAN_PAGE_SIZE) {
                 pages.add(List.copyOf(entries.subList(start, Math.min(start + ORGAN_PAGE_SIZE, entries.size()))));
@@ -300,6 +300,10 @@ public class HealthMenu extends AbstractContainerMenu {
         if (slotId >= ORGAN_START && slotId < COMPAT_START && (!this.organViewActive || this.compatPage > 0)) return;
         if (this.compatPage > 0 && type == ClickType.QUICK_MOVE) return;
         super.clicked(slotId, button, type, player);
+    }
+
+    public int getPageActiveSlots() {
+        return this.compatPage > 0 ? this.compatViews.size() : 0;
     }
 
     public void saveBag() {

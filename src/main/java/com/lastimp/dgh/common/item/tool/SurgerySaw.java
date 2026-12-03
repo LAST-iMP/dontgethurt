@@ -14,6 +14,7 @@ import com.lastimp.dgh.common.capability.bodyPart.bodies.Torso;
 import com.lastimp.dgh.common.capability.healthCore.dyingSystem.DyingHandler;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.entry.register.ModItems;
+import com.lastimp.dgh.compact.organBridge.LimbTransfer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -54,11 +55,11 @@ public class SurgerySaw extends AbstractPartlyHealItem {
                 if (!(body instanceof AbstractExtremities extremities) || !extremities.abnormal(TRAUMATIC_AMPUTATION)) {
                     return this.saw(source, body);
                 } else {
-                    return this.cut(source, extremities);
+                    return this.cut(source, entity, extremities);
                 }
             } else if (body instanceof AbstractExtremities extremities) {
                 //已经牵开皮肤、有骨锯开
-                return this.cut(source, extremities);
+                return this.cut(source, entity, extremities);
             }
             return false;
         }, false);
@@ -87,12 +88,16 @@ public class SurgerySaw extends AbstractPartlyHealItem {
         return true;
     }
 
-    protected boolean cut(LivingEntity player, AbstractExtremities body) {
+    protected boolean cut(LivingEntity source, LivingEntity target, AbstractExtremities body) {
         if (body.abnormal(SURGICAL_AMPUTATION)) return false;
 
         if (!body.abnormal(TRAUMATIC_AMPUTATION)) {
-            Item limb = body instanceof AbstractArm ? ModItems.HUMAN_HAND.get() : ModItems.HUMAN_LEG.get();
-            Utils.drop(limb, player, 1);
+            try {
+                Utils.drop(LimbTransfer.detach(target, body), source);
+            } catch (RuntimeException failure) {
+                Utils.LOGGER.error("DGH surgical limb transfer failed", failure);
+                return false;
+            }
         }
 
         body.setConditionValue(SURGICAL_AMPUTATION, ConditionAccessor.get(SURGICAL_AMPUTATION).maxValue());
