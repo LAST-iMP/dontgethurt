@@ -1,10 +1,8 @@
 package com.lastimp.dgh.common.item.tool;
 
-import com.lastimp.dgh.DontGetHurt;
 import com.lastimp.dgh.common.capability.bodyPart.ConditionAccessor;
 import com.lastimp.dgh.common.enums.BodyComponents;
 import com.lastimp.dgh.common.item.bases.AbstractPartlyHealItem;
-import com.lastimp.dgh.common.capability.bodyPart.base.AbstractArm;
 import com.lastimp.dgh.common.capability.bodyPart.base.AbstractBody;
 import com.lastimp.dgh.common.capability.bodyPart.base.AbstractExtremities;
 import com.lastimp.dgh.common.capability.bodyPart.base.AbstractVisibleBody;
@@ -14,7 +12,7 @@ import com.lastimp.dgh.common.capability.bodyPart.bodies.Torso;
 import com.lastimp.dgh.common.capability.healthCore.dyingSystem.DyingHandler;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.entry.register.ModItems;
-import com.lastimp.dgh.compact.organBridge.LimbTransfer;
+import com.lastimp.dgh.common.item.limbs.LimbTransfer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -22,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;

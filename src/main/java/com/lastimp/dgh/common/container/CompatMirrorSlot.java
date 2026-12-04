@@ -1,6 +1,4 @@
-package com.lastimp.dgh.compact.organBridge;
-import com.lastimp.dgh.common.container.DynamicItemHandler;
-import com.lastimp.dgh.common.container.DynamicSlot;
+package com.lastimp.dgh.common.container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 

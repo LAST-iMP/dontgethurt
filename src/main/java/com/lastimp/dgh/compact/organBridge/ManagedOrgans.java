@@ -3,6 +3,7 @@ package com.lastimp.dgh.compact.organBridge;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.capability.bodyPart.base.AbstractBody;
 import com.lastimp.dgh.common.enums.BodyComponents;
+import com.lastimp.dgh.common.item.limbs.LimbData;
 import com.lastimp.dgh.common.utils.ItemStackHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;

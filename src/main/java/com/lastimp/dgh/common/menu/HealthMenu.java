@@ -12,7 +12,7 @@ import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.container.DynamicItemHandler;
 import com.lastimp.dgh.common.container.DynamicSlot;
 import com.lastimp.dgh.common.entry.register.ModMenus;
-import com.lastimp.dgh.compact.organBridge.CompatMirrorSlot;
+import com.lastimp.dgh.common.container.CompatMirrorSlot;
 import com.lastimp.dgh.compact.organBridge.ManagedOrgans;
 import com.lastimp.dgh.compact.organBridge.OrganBridge;
 import com.lastimp.dgh.compact.organBridge.OrganSurgeryPlan;

@@ -1,7 +1,6 @@
 package com.lastimp.dgh.common.capability.healthCore.damageSystem;
 
 import com.lastimp.dgh.common.PlatformService;
-import com.lastimp.dgh.common.capability.bodyPart.base.AbstractArm;
 import com.lastimp.dgh.common.capability.bodyPart.base.AbstractExtremities;
 import com.lastimp.dgh.common.capability.bodyPart.base.AbstractVisibleBody;
 import com.lastimp.dgh.common.capability.bodyPart.ConditionAccessor;
@@ -9,12 +8,10 @@ import com.lastimp.dgh.common.utils.Utils;
 import com.lastimp.dgh.common.capability.bodyPart.bodies.Head;
 import com.lastimp.dgh.common.capability.bodyPart.bodies.Torso;
 import com.lastimp.dgh.common.capability.HealthCapability;
-import com.lastimp.dgh.common.entry.register.ModItems;
-import com.lastimp.dgh.compact.organBridge.LimbTransfer;
+import com.lastimp.dgh.common.item.limbs.LimbTransfer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import static com.lastimp.dgh.common.capability.bodyPart.base.BodyCondition.*;
