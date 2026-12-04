@@ -14,7 +14,7 @@ import com.lastimp.dgh.common.utils.Utils;
 import com.lastimp.dgh.common.item.bases.AbstractSmallBag;
 import com.lastimp.dgh.common.container.IBackpackInventory;
 import com.lastimp.dgh.common.entry.register.ModMenus;
-import com.lastimp.dgh.compact.organBridge.CompatMirrorSlot;
+import com.lastimp.dgh.common.container.CompatMirrorSlot;
 import com.lastimp.dgh.compact.organBridge.ManagedOrgans;
 import com.lastimp.dgh.compact.organBridge.OrganBridge;
 import com.lastimp.dgh.compact.organBridge.OrganSurgeryPlan;
@@ -30,7 +30,6 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.List;

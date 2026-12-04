@@ -1,5 +1,6 @@
-package com.lastimp.dgh.compact.organBridge;
+package com.lastimp.dgh.common.item.limbs;
 
+import com.lastimp.dgh.compact.organBridge.OrganBridge;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;

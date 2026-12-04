@@ -1,4 +1,4 @@
-package com.lastimp.dgh.compact.organBridge;
+package com.lastimp.dgh.common.item.limbs;
 
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.capability.bodyPart.ConditionAccessor;
@@ -9,6 +9,10 @@ import com.lastimp.dgh.common.entry.register.ModItems;
 import com.lastimp.dgh.common.enums.BodyComponents;
 import com.lastimp.dgh.common.utils.ItemStackHelper;
 import com.lastimp.dgh.common.utils.Utils;
+import com.lastimp.dgh.compact.organBridge.ManagedOrgans;
+import com.lastimp.dgh.compact.organBridge.OrganBridge;
+import com.lastimp.dgh.compact.organBridge.OrganSurgeryPlan;
+import com.lastimp.dgh.compact.organBridge.PreparedSurgery;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;

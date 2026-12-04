@@ -1,4 +1,4 @@
-package com.lastimp.dgh.compact.organBridge;
+package com.lastimp.dgh.common.item.limbs;
 
 import com.lastimp.dgh.common.utils.ItemStackHelper;
 import net.minecraft.nbt.CompoundTag;
